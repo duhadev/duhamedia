@@ -1,0 +1,32 @@
+/*
+ * Hero `heroStyle: 'full-bleed-sun'` layout (FullBleedSunHero.tsx). Sizing and placement only; all
+ * motion stays in heroMotion.css. --s = the sun's size, --show = the share of the sun above the hero's
+ * bottom edge (the horizon). Ported from the approved 2026-12-17 study (Direction A).
+ */
+.hfs {
+  --s: 150vw;
+  --show: .5;
+  /* the sunrise travels 30% of the mark, so it reads as rising out of the horizon */
+  --hm-rise: calc(var(--s) * .3);
+  min-height: calc(100svh - var(--spacing-header-mobile));
+}
+@media (min-width: 48rem) {
+  .hfs { --s: 118vw; --show: .44; min-height: calc(100svh - var(--spacing-header)); }
+}
+@media (min-width: 64rem) {
+  .hfs { --s: min(80vw, 125svh, 1200px); --show: .36; }
+  /* one step up from lg, so the two centred lines carry the screen */
+  .hfs .hfs-h1 { font-size: clamp(4rem, 4.9vw, 4.75rem); }
+}
+.hfs-sun {
+  width: var(--s);
+  height: var(--s);
+  bottom: calc(var(--s) * (var(--show) - 1));
+}
+/* the band the visible arc needs (the mark's top band starts ~5% into its box) */
+.hfs-horizon { min-height: calc(var(--s) * (var(--show) - .03)); }
+/* dots: the full field, densest around the sun */
+.hfs .hfs-dots {
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 100%, #000 30%, transparent 95%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 100%, #000 30%, transparent 95%);
+}

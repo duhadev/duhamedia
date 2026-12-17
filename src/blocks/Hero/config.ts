@@ -75,6 +75,25 @@ export const Hero: Block = {
         condition: forVariants('typographic'),
       },
     },
+    // Mini Gate S 2026-12-17 ("Build A"): the full-bleed sun composition (Direction A). Default keeps
+    // every existing hero exactly as it was. Rendered by FullBleedSunHero.tsx.
+    {
+      name: 'heroStyle',
+      type: 'select',
+      label: 'Hero style',
+      // not `required`: rows saved before this field existed read as empty and render the standard style
+      defaultValue: 'default',
+      options: [
+        { label: 'Standard (text on the left, logo shape at the side)', value: 'default' },
+        { label: 'Full-bleed sun (centred text, a screen-wide logo rising from the bottom edge)', value: 'full-bleed-sun' },
+      ],
+      admin: {
+        description:
+          'Full-bleed sun fills the first screen: the text is centred at the top and the large wine logo rises out of the bottom edge of the hero, like a sunrise. Made for the homepage. It shows the eyebrow, headline (with its accent), badge, paragraph, side microcopy, buttons, small note and proof line. If the hero also has key figures, an at-a-glance card, phase steps, two-up callouts, a breadcrumb, or the logo shape switched off, the standard style is used instead.',
+        condition: (_data, siblingData) =>
+          (siblingData?.variant ?? 'typographic') === 'typographic' && siblingData?.size !== 'compact' && siblingData?.showForm !== true,
+      },
+    },
     {
       name: 'width',
       type: 'select',
