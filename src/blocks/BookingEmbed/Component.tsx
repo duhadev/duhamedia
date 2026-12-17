@@ -6,7 +6,7 @@ import type { BlockData } from '@/blocks/types'
 
 import { CMSForm, type PayloadFormClassNames } from '@/components/forms'
 import { RichText, type RichTextData } from '@/components/RichText'
-import { AccentHeadline, CMSLink, DotMatrix, Eyebrow, resolveLinkHref, Section } from '@/components/ui'
+import { AccentHeadline, CMSLink, DotMatrix, resolveLinkHref, Section, SectionHead } from '@/components/ui'
 import { cx } from '@/lib/cx'
 import { docPath } from '@/lib/docPath'
 
@@ -104,13 +104,14 @@ const CALENDAR = (
   </svg>
 )
 
-/** Book a Call mobile "Booking flow" footer button: full-width ink bar, display face. */
+/** Book a Call mobile "Booking flow" footer button: full-width ink bar, display face, sentence case (decision §0a: case only). */
 const BAR =
-  'flex min-h-target w-full flex-1 cursor-pointer items-center justify-center gap-2.5 bg-ink p-4.5 font-display text-[1.1rem] font-normal uppercase leading-none tracking-[0.04em] text-cream no-underline transition-[translate] duration-180 ease-out active:translate-y-px focus-visible:outline-offset-[-6px] focus-visible:outline-cream'
+  'flex min-h-target w-full flex-1 cursor-pointer items-center justify-center gap-2.5 bg-ink p-4.5 font-display text-[1.1rem] font-normal leading-none tracking-[0.04em] text-cream no-underline transition-[translate] duration-180 ease-out active:translate-y-px focus-visible:outline-offset-[-6px] focus-visible:outline-cream'
 
 /**
- * The bordered booking panel (Book a Call.dc.html "Booking flow" frame,
- * mobile build: 2px ink border on cream, dot matrix + wine logo shape in the
+ * The booking panel (Book a Call.dc.html "Booking flow" frame, mobile build;
+ * composition pass 2026-12-16: hairline frame instead of the 2px ink border,
+ * per the human's decision §0a, the second sun stays) on cream, dot matrix + wine logo shape in the
  * top-right, display headline, a full-width bar button along the bottom).
  * Desktop proportions follow the desktop "Booking widget" frame (820px
  * column, min-height 420px, centred content). DERIVED: the design has no
@@ -131,7 +132,7 @@ function Panel({
 }) {
   const paragraph = body?.trim()
   return (
-    <div className="relative flex flex-col overflow-hidden border-2 border-ink bg-cream md:min-h-105">
+    <div className="relative flex flex-col overflow-hidden border border-divider bg-cream md:min-h-105">
       <DotMatrix fade="corner" />
       <div
         aria-hidden="true"
@@ -144,15 +145,16 @@ function Panel({
           id={headingId}
           text={heading}
           accent={accentPhrase}
-          level={2}
+          level="section"
           as="h2"
+          accentColor="ground"
           className="max-md:pr-14 max-md:!leading-[1.02] md:mt-4 md:max-w-[18ch]"
         />
         {paragraph ? (
           <p className="mt-3 max-w-[52ch] whitespace-pre-line text-[0.9375rem] leading-normal text-gray-warm md:mt-5 md:text-body">{paragraph}</p>
         ) : null}
       </div>
-      {footer ? <div className="relative z-10 flex border-t-2 border-ink">{footer}</div> : null}
+      {footer ? <div className="relative z-10 flex">{footer}</div> : null}
     </div>
   )
 }
@@ -238,13 +240,14 @@ async function loadHomework(value: FlowData['homeworkForm']): Promise<Homework |
   }
 }
 
-/** Steps 2 and 3 sit in the same 2px ink frame as the booking panel, on white. */
-const FRAME = 'relative border-2 border-ink bg-cream px-6 pb-8 pt-7 md:px-12 md:py-12'
+/** Steps 2 and 3 sit in the same hairline frame as the booking panel, on white. */
+const FRAME = 'relative border border-divider bg-cream px-6 pb-8 pt-7 md:px-12 md:py-12'
 
 /** FormEmbed `standard` form slots (FormEmbed/Component.tsx `standardForm`): same look as the homework form had. */
 const HOMEWORK_FORM: PayloadFormClassNames = {
   fields: 'flex flex-wrap gap-x-4 gap-y-5',
   submit: 'w-full md:w-auto md:self-start',
+  turnstile: 'w-full not-data-challenge:-mt-6',
 }
 
 const CHECK = (
@@ -259,10 +262,8 @@ function HomeworkStep({ flow, formId }: { flow: FlowData; formId: number }) {
   const lead = flow.homeworkBody?.trim()
   return (
     <div className={FRAME}>
-      {eyebrow ? <Eyebrow muted>{eyebrow}</Eyebrow> : null}
-      {title ? <AccentHeadline text={title} level={2} as="h2" className={eyebrow ? 'mt-4' : undefined} /> : null}
-      {lead ? <p className="mt-4 max-w-[48ch] whitespace-pre-line text-body-mobile md:text-body">{lead}</p> : null}
-      <div className={eyebrow || title || lead ? 'mt-8' : undefined}>
+      {eyebrow || title || lead ? <SectionHead eyebrow={eyebrow} heading={title} lede={lead} /> : null}
+      <div className={eyebrow || title || lead ? 'mt-8 md:mt-10' : undefined}>
         <CMSForm
           form={formId}
           submitLabel={flow.homeworkSubmitLabel?.trim() || undefined}
@@ -270,6 +271,7 @@ function HomeworkStep({ flow, formId }: { flow: FlowData; formId: number }) {
           submitVariant="dark"
           submitSize="md"
           classNames={HOMEWORK_FORM}
+          turnstileAppearance="interaction-only"
           confirmationHeadingTag={title ? 'h3' : 'h2'}
         />
       </div>
@@ -291,17 +293,16 @@ function NextStep({ flow, message }: { flow: FlowData; message: RichTextData | n
           </div>
         </div>
       ) : null}
-      {title ? <AccentHeadline text={title} level={2} as="h2" /> : null}
-      {lead ? <p className="mt-4 max-w-[48ch] whitespace-pre-line text-body-mobile md:text-body">{lead}</p> : null}
+      {title || lead ? <SectionHead heading={title} lede={lead} /> : null}
       {items.length > 0 ? (
         <ol className={cx('border-t border-divider', title || lead ? 'mt-6' : undefined)}>
           {items.map((s, i) => (
             <li key={s.id ?? i} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-divider py-4 md:grid-cols-[3rem_1fr] md:py-5">
-              <span aria-hidden="true" className="pt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-gray-warm md:text-xs">
+              <span aria-hidden="true" className="t-meta pt-1">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div>
-                <p className="font-display text-[1.1rem] uppercase leading-tight tracking-headline md:text-[1.25rem]">{s.title}</p>
+                <p className="t-sub">{s.title}</p>
                 {s.detail?.trim() ? <p className="mt-1.5 whitespace-pre-line text-body-mobile text-gray-warm">{s.detail}</p> : null}
               </div>
             </li>
@@ -395,7 +396,7 @@ function BookingEmbedView({
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-              className="block h-180 min-h-105 w-full border-2 border-ink bg-cream"
+              className="block h-180 min-h-105 w-full border border-divider bg-cream"
             />
             {newTabLabel?.trim() ? (
               <p className="mt-4 text-center text-small">
@@ -447,8 +448,9 @@ function BookingEmbedView({
       steps.push({ kind: 'end', label: flow.nextLabel?.trim() || "What's next", node: <NextStep flow={flow} message={homework?.message ?? null} /> })
     }
     return (
-      // White ground, opt-in (the non-flow block keeps its grey band).
-      <Section tone="light" pad="none" className="pb-section-mobile pt-6 md:pb-section md:pt-8" aria-labelledby={headingId}>
+      // White ground, opt-in (the non-flow block keeps its grey band). Rule 5: the flow continues the hero
+      // above it on the hero's ground (its 24/32px top gap assumes that), so it takes no alternation slot.
+      <Section tone="light" pad="none" ground="fixed" className="pb-section-mobile pt-6 md:pb-section md:pt-8" aria-labelledby={headingId}>
         <div className="mx-auto max-w-205 px-container-mobile md:px-container">
           <BookingFlow
             steps={steps}

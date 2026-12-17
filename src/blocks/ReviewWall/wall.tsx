@@ -2,13 +2,14 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import React, { useId } from 'react'
 
-import { AccentHeadline, Container, Eyebrow, Media, Section } from '@/components/ui'
+import { Container, HEAD_GAP, Media, Section } from '@/components/ui'
 import { cx } from '@/lib/cx'
 import { fillScarcityTokens } from '@/lib/scarcity'
 import type { Client, Scarcity } from '@/payload-types'
 
 import type { ReviewWallProps } from './Component'
-import { loadWallTestimonials } from './data'
+import { loadFallbackStudy, loadWallTestimonials } from './data'
+import { EmptyNote, FallbackStudy, WallHead } from './fallback'
 import { TextCard, toFeedCard, type FeedCardData, type FeedLabels } from './feed'
 
 /**
@@ -109,27 +110,32 @@ function compose(cards: FeedCardData[], inserts: { position: number; tile: Tile 
   return out
 }
 
-function MetricTile({ tile }: { tile: Extract<Tile, { kind: 'metric' }> }) {
+/* Composition pass (docs/design-rules.md rules 1/3/4, G5/G6): tiles are hairline on the
+   ground, never ink. Figures stay display (rule 1c); labels are `t-meta`; the quiet line is
+   the sanctioned small grey. A capacity statement that is a sentence, not a number, is a
+   body-face sub-head in wine, not display caps. */
+const TILE = 'border border-divider bg-cream p-5.5 md:p-6'
+const FIGURE = 'block font-display text-[2.25rem] leading-none font-normal md:text-[3rem]'
+const QUIET = 'block text-[0.8125rem] leading-[1.45] text-[#5F5A53] md:text-[0.875rem]'
+/** `bare` (launch fallback, no tile box): the figure sits beside its label + quiet line, as the home capacity strip. */
+const ROW = 'flex items-center gap-4 md:gap-5'
+
+function MetricTile({ tile, bare = false }: { tile: Extract<Tile, { kind: 'metric' }>; bare?: boolean }) {
   return (
-    <div className="bg-ink p-5.5 text-cream md:p-6">
-      <span
-        className={cx(
-          'block font-display text-[2.25rem] leading-none font-normal md:text-[3rem]',
-          tile.accent && 'text-ground-accent',
-        )}
-      >
-        {tile.value}
-      </span>
-      {tile.label ? (
-        <span className="mt-2.5 block text-[0.8125rem] leading-[1.2] font-bold tracking-[0.08em] uppercase">{tile.label}</span>
+    <div className={bare ? ROW : cx(TILE, 'flex flex-col gap-2')}>
+      <span className={cx(FIGURE, 'shrink-0', tile.accent && 'text-ground-accent')}>{tile.value}</span>
+      {tile.label || tile.sub ? (
+        <span className="flex min-w-0 flex-col gap-1">
+          {tile.label ? <span className="t-meta text-ink!">{tile.label}</span> : null}
+          {tile.sub ? <span className={QUIET}>{tile.sub}</span> : null}
+        </span>
       ) : null}
-      {tile.sub ? <span className="mt-1.5 block text-[0.8125rem] leading-[1.4] opacity-70">{tile.sub}</span> : null}
     </div>
   )
 }
 
 /** Loud number, quiet reason. Own component for `useId`; role=group named by the number, described by the reason. */
-function ScarcityTile({ tile }: { tile: Extract<Tile, { kind: 'scarcity' }> }) {
+function ScarcityTile({ tile, bare = false }: { tile: Extract<Tile, { kind: 'scarcity' }>; bare?: boolean }) {
   const uid = useId()
   const big = /^\d+$/.test(tile.loud)
   return (
@@ -137,42 +143,56 @@ function ScarcityTile({ tile }: { tile: Extract<Tile, { kind: 'scarcity' }> }) {
       role="group"
       aria-labelledby={`${uid}-n${big && tile.label ? ` ${uid}-l` : ''}`}
       aria-describedby={`${uid}-r`}
-      className="bg-ink p-5.5 text-cream md:p-6"
+      className={bare && big ? ROW : cx(!bare && TILE, 'flex flex-col gap-2')}
     >
       {big ? (
-        <>
-          <span id={`${uid}-n`} className="block font-display text-[2.25rem] leading-none font-normal text-ground-accent md:text-[3rem]">
-            {tile.loud}
-          </span>
-          {tile.label ? (
-            <span id={`${uid}-l`} className="mt-2.5 block text-[0.8125rem] leading-[1.2] font-bold tracking-[0.08em] uppercase">
-              {tile.label}
-            </span>
-          ) : null}
-        </>
+        <span id={`${uid}-n`} className={cx(FIGURE, 'shrink-0 text-ground-accent')}>
+          {tile.loud}
+        </span>
       ) : (
-        <span id={`${uid}-n`} className="block font-display text-h3-mobile font-normal text-ground-accent uppercase md:text-h3">
+        <span id={`${uid}-n`} className="t-sub block text-ground-accent">
           {tile.loud}
         </span>
       )}
-      <span id={`${uid}-r`} className="mt-1.5 block text-[0.8125rem] leading-[1.4] opacity-70">
-        {tile.reason}
+      <span className="flex min-w-0 flex-col gap-1">
+        {big && tile.label ? (
+          <span id={`${uid}-l`} className="t-meta text-ink!">
+            {tile.label}
+          </span>
+        ) : null}
+        <span id={`${uid}-r`} className={cx(QUIET, 'max-w-[44ch]')}>
+          {tile.reason}
+        </span>
       </span>
     </div>
   )
 }
 
-function ClientTile({ client }: { client: Client }) {
+function ClientTile({ client, bare = false }: { client: Client; bare?: boolean }) {
   const logo = client.logo && typeof client.logo === 'object' ? client.logo : null
   return (
-    <div className="flex min-h-22 items-center justify-center border border-divider bg-cream p-5.5 md:p-6">
+    <div className={cx(bare ? 'flex min-h-target items-center' : cx(TILE, 'flex min-h-22 items-center justify-center'))}>
       {logo ? (
         <Media resource={logo} alt={client.name} sizes="200px" className="h-7 w-auto max-w-40 object-contain opacity-55 grayscale md:h-8" />
       ) : (
-        <span className="text-center font-display text-[1.125rem] uppercase opacity-55">{client.name}</span>
+        <span className="t-sub text-center text-ink/55">{client.name}</span>
       )}
     </div>
   )
+}
+
+function InsertTile({ tile, bare = false }: { tile: Exclude<Tile, { kind: 'card' }>; bare?: boolean }) {
+  if (tile.kind === 'metric') return <MetricTile tile={tile} bare={bare} />
+  if (tile.kind === 'scarcity') return <ScarcityTile tile={tile} bare={bare} />
+  return <ClientTile client={tile.client} bare={bare} />
+}
+
+async function placeInserts(rows: Insert[]): Promise<{ position: number; tile: Tile }[]> {
+  const scarcity = rows.some((r) => r.kind === 'scarcity') ? await loadScarcity() : null
+  const clients = await loadClients(rows)
+  return rows
+    .map((r, i) => ({ position: Math.max(0, Math.round(r.position ?? 0)), tile: insertTile(r, i, scarcity, clients) }))
+    .filter((r): r is { position: number; tile: Tile } => r.tile !== null)
 }
 
 export async function ReviewWallMasonry(props: ReviewWallProps) {
@@ -189,65 +209,63 @@ export async function ReviewWallMasonry(props: ReviewWallProps) {
     studyLink: '',
   }
 
-  const header =
-    props.eyebrow?.trim() || props.heading?.trim() ? (
-      <div className="mb-7 md:mb-10">
-        {props.eyebrow?.trim() ? (
-          <Eyebrow tick={props.eyebrowTick !== false} className="mb-4.5">
-            {props.eyebrow}
-          </Eyebrow>
-        ) : null}
-        {props.heading?.trim() ? <AccentHeadline text={props.heading} accent={props.accentPhrase} level="section" /> : null}
-      </div>
-    ) : null
+  const hasHead = Boolean(props.eyebrow?.trim() || props.heading?.trim())
+  const header = hasHead ? <WallHead props={props} /> : null
+  const rows = props.inserts ?? []
 
   if (wallCards.length === 0) {
+    // G5 launch state: no published review yet. The wall's own non-review tiles (capacity /
+    // metric / client inserts, all real data the editor set) stand in place as a slim figure
+    // row; with none, the featured PUBLISHED study; then the optional note. Never a stand-in review.
     const note = props.emptyNote?.trim()
-    if (!note) {
-      console.warn('[ReviewWall] wall: no published testimonials to show; rendering nothing')
+    const figures = (await placeInserts(rows)).map((r) => r.tile).filter((t): t is Exclude<Tile, { kind: 'card' }> => t.kind !== 'card')
+    const study = figures.length ? null : await loadFallbackStudy()
+    if (!figures.length && !study && !note) {
+      console.warn('[ReviewWall] wall: no published testimonials, no tiles and no featured study; rendering nothing')
       return null
     }
     return (
-      <Section tone="grey" pad="none" className="py-12 md:py-16">
+      <Section tone="grey" pad={figures.length && !hasHead ? 'none' : 'default'} className={figures.length && !hasHead ? 'py-8 md:py-12' : undefined}>
         <Container>
           {header}
-          <p className="m-0 max-w-[62ch] whitespace-pre-line border-t border-divider pt-5 text-small-mobile text-gray-warm md:text-small">{note}</p>
+          {figures.length ? (
+            <ul className={cx('m-0 grid list-none grid-cols-1 gap-x-12 gap-y-7 p-0 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]', hasHead && HEAD_GAP)}>
+              {figures.map((t) => (
+                <li key={t.key} className="min-w-0">
+                  <InsertTile tile={t} bare />
+                </li>
+              ))}
+            </ul>
+          ) : study ? (
+            <FallbackStudy study={study} props={props} />
+          ) : null}
+          {note ? <EmptyNote note={note} className={figures.length || study ? 'mt-8 md:mt-10' : hasHead ? HEAD_GAP : undefined} /> : null}
         </Container>
       </Section>
     )
   }
 
-  const rows = props.inserts ?? []
-  const scarcity = rows.some((r) => r.kind === 'scarcity') ? await loadScarcity() : null
-  const clients = await loadClients(rows)
-  const placed = rows
-    .map((r, i) => ({ position: Math.max(0, Math.round(r.position ?? 0)), tile: insertTile(r, i, scarcity, clients) }))
-    .filter((r): r is { position: number; tile: Tile } => r.tile !== null)
-  const tiles = compose(wallCards, placed)
+  const tiles = compose(wallCards, await placeInserts(rows))
   const note = props.wallNote?.trim()
 
   return (
-    <Section tone="grey" pad="none" className="py-12 md:py-16">
+    <Section tone="grey">
       <Container>
         {header}
-        <ul className="m-0 list-none columns-1 gap-5 p-0 md:columns-2 lg:columns-3">
+        <ul className={cx('m-0 list-none columns-1 gap-5 p-0 md:columns-2 lg:columns-3', hasHead && HEAD_GAP)}>
           {tiles.map((t) => (
             <li key={t.key} className="mb-5 break-inside-avoid">
               {t.kind === 'card' ? (
                 <div className="bg-cream">
                   <TextCard card={t.card} labels={labels} compact />
                 </div>
-              ) : t.kind === 'metric' ? (
-                <MetricTile tile={t} />
-              ) : t.kind === 'scarcity' ? (
-                <ScarcityTile tile={t} />
               ) : (
-                <ClientTile client={t.client} />
+                <InsertTile tile={t} />
               )}
             </li>
           ))}
         </ul>
-        {note ? <p className="m-0 mt-2 text-[0.75rem] text-gray-warm">{note}</p> : null}
+        {note ? <p className="t-meta m-0 mt-2">{note}</p> : null}
       </Container>
     </Section>
   )

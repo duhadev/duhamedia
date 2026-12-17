@@ -1,9 +1,9 @@
 import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
-import { Caption, DiamondHeading, SquareBullet } from '@/components/BrochureParts'
+import { SquareBullet } from '@/components/BrochureParts'
 import { InlineBold, paragraphsOf } from '@/components/InlineBold'
-import { AccentHeadline, CMSLink, Container, Eyebrow, Section, resolveLinkHref } from '@/components/ui'
+import { CMSLink, Container, HEAD_GAP, Section, SectionHead, resolveLinkHref } from '@/components/ui'
 import { cx } from '@/lib/cx'
 
 type Props = BlockData<'serviceSheet'>
@@ -26,6 +26,55 @@ function withBreaks(text: string | null | undefined, on: boolean): React.ReactNo
 
 const NOTE_LINK = /\{link\}/
 
+/*
+ * Composition pass (docs/design-rules.md, 2026-12-16): small labels are `t-meta`
+ * (rule 3), in-document headings and group titles are `t-sub` sub-heads in the
+ * body face (rules 1, G1), containers are hairlines (rule 4), section headers go
+ * through `SectionHead` (rule 2, G10).
+ */
+
+/** A whole paragraph wrapped in `**…**` is the narrative's closing line. */
+const closerOf = (para: string): string | null => {
+  const m = /^\*\*([\s\S]+)\*\*$/.exec(para.trim())
+  return m && !m[1].includes('**') ? m[1] : null
+}
+
+/**
+ * The closing line ("Your product is proven. …"): one step above the body,
+ * normal weight (decision §0a, 2026-12-16), never bold. Words unchanged.
+ */
+const CLOSER = 'm-0 whitespace-pre-line text-[1.125rem] font-medium leading-[1.45] md:text-[1.3125rem]'
+
+/** Narrative paragraphs; a fully bold paragraph renders as the closer. */
+function Paragraphs({ paragraphs }: { paragraphs: string[] }) {
+  return (
+    <>
+      {paragraphs.map((para, i) => {
+        const closer = closerOf(para)
+        return closer ? (
+          <p key={i} className={cx(CLOSER, 'mt-1')}>
+            {closer}
+          </p>
+        ) : (
+          <p key={i} className="m-0 whitespace-pre-line [&_strong]:font-bold">
+            <InlineBold text={para} />
+          </p>
+        )
+      })}
+    </>
+  )
+}
+
+/** In-document heading of the `page` sheet (was the display-caps diamond title): a sub-head, tick kept. */
+function SheetSubhead({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="t-sub m-0 flex items-center gap-3">
+      <span aria-hidden="true" className="size-2.25 shrink-0 rotate-45 bg-ground-accent" />
+      {children}
+    </h2>
+  )
+}
+
 /** Wine / ink / outlined square before a bullet (fit + duties). 8px, nudged to the first line's x-height. */
 function Marker({ kind }: { kind: Marker }) {
   return (
@@ -47,7 +96,7 @@ type RenderedGroup = { group: Group; items: NonNullable<Group['items']> }
 function MarkedGroup({ g, cols = false }: { g: RenderedGroup; cols?: boolean }) {
   return (
     <>
-      <h3 className="m-0 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-gray-warm">{g.group.title}</h3>
+      <h3 className="t-meta m-0">{g.group.title}</h3>
       <ul
         className={cx(
           'm-0 mt-4 list-none p-0 text-[1rem] leading-[1.55]',
@@ -71,18 +120,7 @@ function MarkedGroup({ g, cols = false }: { g: RenderedGroup; cols?: boolean }) 
 /** Eyebrow + wine-accent h2 shared by the three new presentations. */
 function SheetHead({ eyebrow, eyebrowTick, heading, accentPhrase }: Pick<Props, 'eyebrow' | 'eyebrowTick' | 'heading' | 'accentPhrase'>) {
   if (!has(eyebrow) && !has(heading)) return null
-  return (
-    <>
-      {has(eyebrow) ? (
-        <Eyebrow tick={eyebrowTick ?? true} className="text-ink">
-          {eyebrow}
-        </Eyebrow>
-      ) : null}
-      {has(heading) ? (
-        <AccentHeadline text={heading} accent={accentPhrase} accentColor="ground" level={2} as="h2" className={cx(has(eyebrow) && 'mt-4')} />
-      ) : null}
-    </>
-  )
+  return <SectionHead eyebrow={eyebrow} tick={eyebrowTick !== false} heading={heading} accent={accentPhrase} />
 }
 
 /** `box.note` with `{link}` replaced by the box link; the link goes at the end when there is no marker. */
@@ -122,8 +160,8 @@ function Numbers({ numbers, section }: { numbers: Props['numbers']; section: boo
   if (!items.length) return null
   const rows = numbers?.layout === 'rows'
   return (
-    <div className="bg-gray-light p-5 md:p-6">
-      {has(numbers?.label) ? <Caption>{numbers.label}</Caption> : null}
+    <div className="bg-(--section-alt,var(--color-gray-light)) p-5 md:p-6">
+      {has(numbers?.label) ? <p className="t-meta m-0">{numbers.label}</p> : null}
       {rows ? (
         <dl className={cx('flex flex-col gap-5', has(numbers?.label) && 'mt-4')}>
           {items.map((n, i) => (
@@ -154,14 +192,14 @@ function Box({ box }: { box: Props['box'] }) {
   if (!has(box?.body)) return null
   const linked = resolveLinkHref(box?.link) && has(box?.link?.label)
   return (
-    <div className="border-2 border-ink p-5 md:p-6">
-      {has(box?.label) ? <Caption className="text-ink">{box.label}</Caption> : null}
+    <div className="border border-divider p-5 md:p-6">
+      {has(box?.label) ? <p className="t-meta m-0">{box.label}</p> : null}
       <p className={cx('text-[0.9375rem] leading-[1.6] md:text-body-mobile', has(box?.label) && 'mt-2.5')}>
         {box.body}
         {linked ? (
           <>
             {' '}
-            <CMSLink link={box?.link} className="inline-flex min-h-target items-center font-bold text-ink no-underline">
+            <CMSLink link={box?.link} className="-my-2.5 inline-flex min-h-target items-center font-bold text-ink no-underline">
               <span className="ix-rule">{box?.link?.label}</span>
             </CMSLink>
           </>
@@ -183,11 +221,11 @@ function NextStep({ next, section }: { next: Props['nextStep']; section: boolean
     )
   }
   return (
-    <div className="border-t-2 border-ink pt-4">
-      {has(next?.label) ? <Caption>{next.label}</Caption> : null}
+    <div className="border-t border-divider pt-4">
+      {has(next?.label) ? <p className="t-meta m-0">{next.label}</p> : null}
       <CMSLink
         link={next?.link}
-        className="mt-1 inline-flex min-h-target items-center font-display text-[1.125rem] leading-tight text-ink no-underline md:text-[1.25rem]"
+        className="mt-1 inline-flex min-h-target items-center text-[1.125rem] font-bold leading-tight text-ink no-underline md:text-[1.25rem]"
       >
         <span className="ix-rule">{next?.link?.label}</span>
       </CMSLink>
@@ -205,30 +243,26 @@ function FitSheet(props: Props) {
   const rendered: RenderedGroup[] = groups.map((g) => ({ group: g as Group, items: (g.items ?? []).filter((it) => has(it?.text)) }))
   const hasCard = rendered.length > 0 || has(box?.note) || has(box?.body)
   return (
-    <Section tone="light" pad="none" id={has(anchorId) ? anchorId : undefined} className={cx('py-14 md:py-24', has(anchorId) && SHEET_SECTION)}>
+    <Section tone="light" pad="none" id={has(anchorId) ? anchorId : undefined} className={cx('py-section-mobile md:py-section', has(anchorId) && SHEET_SECTION)}>
       <Container>
         <div className={cx('grid items-start gap-10 lg:gap-18', hasCard && 'lg:grid-cols-[7fr_5fr]')}>
           <div>
             <SheetHead {...props} />
             {paragraphs.length ? (
-              <div className="mt-6 flex max-w-[62ch] flex-col gap-4 text-[1rem] leading-[1.65] md:mt-7 md:text-[1.0625rem]">
-                {paragraphs.map((para, i) => (
-                  <p key={i} className="m-0 whitespace-pre-line [&_strong]:font-bold">
-                    <InlineBold text={para} />
-                  </p>
-                ))}
+              <div className={cx('flex max-w-[62ch] flex-col gap-4 text-[1rem] leading-[1.65] md:text-[1.0625rem]', (has(props.eyebrow) || has(props.heading)) && HEAD_GAP)}>
+                <Paragraphs paragraphs={paragraphs} />
               </div>
             ) : null}
           </div>
           {hasCard ? (
-            <div className="bg-gray-light p-6 md:p-8">
+            <div className="bg-(--section-alt,var(--color-gray-light)) p-6 md:p-8">
               {rendered.map((g, gi) => (
                 <div key={g.group.id ?? gi} className={cx(gi > 0 && 'mt-6 border-t border-divider pt-5')}>
                   <MarkedGroup g={g} />
                 </div>
               ))}
               {has(box?.body) ? (
-                <p className={cx('m-0 text-[1.1875rem] font-bold leading-snug', rendered.length > 0 && 'mt-6')}>{box?.body}</p>
+                <p className={cx(CLOSER, rendered.length > 0 && 'mt-6')}>{box?.body}</p>
               ) : null}
               <CardNote box={box} className={rendered.length === 0 && !has(box?.body) ? 'mt-0 border-t-0 pt-0' : undefined} />
             </div>
@@ -254,7 +288,7 @@ function DeliverablesSheet(props: Props) {
       <Container>
         <SheetHead {...props} />
         {rows.length || panel ? (
-          <div className={cx('mt-8 grid items-start gap-8 md:mt-12 lg:gap-12', rows.length > 0 && panel && 'lg:grid-cols-[7fr_5fr]')}>
+          <div className={cx(HEAD_GAP, 'grid items-start gap-8 lg:gap-12', rows.length > 0 && panel && 'lg:grid-cols-[7fr_5fr]')}>
             {rows.length ? (
               <dl className="m-0 border-t border-divider">
                 {rows.map((r, i) => (
@@ -266,8 +300,8 @@ function DeliverablesSheet(props: Props) {
               </dl>
             ) : null}
             {panel ? (
-              <div className="bg-gray-light p-6 md:p-7">
-                {has(box?.label) ? <h3 className="m-0 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-gray-warm">{box?.label}</h3> : null}
+              <div className="bg-(--section-alt,var(--color-gray-light)) p-6 md:p-7">
+                {has(box?.label) ? <h3 className="t-meta m-0">{box?.label}</h3> : null}
                 {has(box?.body) ? (
                   <p className={cx('m-0 text-[1.1875rem] font-bold leading-snug', has(box?.label) && 'mt-2.5')}>{box?.body}</p>
                 ) : null}
@@ -289,16 +323,12 @@ function DutiesSheet(props: Props) {
     .filter((g) => has(g?.title))
     .map((g) => ({ group: g as Group, items: (g.items ?? []).filter((it) => has(it?.text)) }))
   return (
-    <Section tone="grey" pad="none" id={has(anchorId) ? anchorId : undefined} className={cx('py-14 md:py-24', has(anchorId) && SHEET_SECTION)}>
+    <Section tone="grey" pad="none" id={has(anchorId) ? anchorId : undefined} className={cx('py-section-mobile md:py-section', has(anchorId) && SHEET_SECTION)}>
       <Container>
         <SheetHead {...props} />
         {paragraphs.length ? (
-          <div className="mt-6 flex max-w-[60ch] flex-col gap-3 text-[1rem] leading-[1.65] md:text-[1.0625rem]">
-            {paragraphs.map((para, i) => (
-              <p key={i} className="m-0 whitespace-pre-line [&_strong]:font-bold">
-                <InlineBold text={para} />
-              </p>
-            ))}
+          <div className={cx('flex max-w-[60ch] flex-col gap-3 text-[1rem] leading-[1.65] md:text-[1.0625rem]', (has(props.eyebrow) || has(props.heading)) && HEAD_GAP)}>
+            <Paragraphs paragraphs={paragraphs} />
           </div>
         ) : null}
         {groups.length ? (
@@ -335,7 +365,6 @@ function ClassicSheet({
   accentPhrase,
   intro,
   numeral,
-  accent,
   why,
   numbers,
   box,
@@ -348,65 +377,42 @@ function ClassicSheet({
   const paragraphs = paragraphsOf(why?.body)
   const groups = (included?.groups ?? []).filter((g) => has(g?.title))
   const diffRows = (differentiators?.rows ?? []).filter((r) => has(r?.label) && has(r?.line))
+  const hasHead = section && (has(heading) || has(eyebrow) || has(intro) || has(numeral))
 
   const next = <NextStep next={nextStep} section={section} />
-  const cols = section ? 'grid gap-10 md:grid-cols-2 md:gap-12' : 'grid gap-12 lg:grid-cols-2 lg:gap-x-14'
+  // `section` stacks below `lg`: two ~330px columns of dense list at md read cramped (critic 2026-12-16, tablet).
+  const cols = section ? 'grid gap-10 lg:grid-cols-2 lg:gap-12' : 'grid gap-12 lg:grid-cols-2 lg:gap-x-14'
 
   return (
     <Section
       tone="light"
       pad="none"
       id={has(anchorId) ? anchorId : undefined}
-      className={cx(section ? 'border-t border-divider pb-10 pt-16 md:pb-12 md:pt-24' : 'py-12 md:py-16', has(anchorId) && SHEET_SECTION)}
+      className={cx(
+        section ? 'border-t border-divider pb-10 pt-section-mobile md:pb-12 md:pt-section' : 'py-section-mobile md:py-section',
+        has(anchorId) && SHEET_SECTION,
+      )}
     >
       <Container>
-        {section && (has(heading) || has(eyebrow) || has(intro) || has(numeral)) ? (
-          <>
-            <div className="flex items-end justify-between gap-6">
-              <div className="min-w-0">
-                {has(eyebrow) ? (
-                  <Eyebrow tick={eyebrowTick ?? true} className="text-ink">
-                    {eyebrow}
-                  </Eyebrow>
-                ) : null}
-                {has(heading) ? (
-                  <AccentHeadline
-                    text={heading}
-                    accent={accentPhrase}
-                    accentColor="ground"
-                    level={2}
-                    as="h2"
-                    className={cx(has(eyebrow) && 'mt-4')}
-                  />
-                ) : null}
-                {has(intro) ? <p className="mt-3.5 max-w-[60ch] text-[1.0625rem] leading-[1.6] text-gray-warm md:text-[1.125rem]">{intro}</p> : null}
+        {hasHead ? (
+          // One section header (rule 2): SectionHead, then content at HEAD_GAP; no 2px rule under it (rule 4).
+          <div className="flex items-end justify-between gap-6">
+            <SectionHead eyebrow={eyebrow} tick={eyebrowTick !== false} heading={heading} accent={accentPhrase} lede={intro} className="min-w-0" />
+            {has(numeral) ? (
+              // Decorative numeral: a display figure in the secondary grey, never louder than the h2 (rule 1).
+              <div aria-hidden="true" className="hidden shrink-0 font-display text-h2 leading-[0.8] text-[#5F5A53] md:block">
+                {numeral}
               </div>
-              {has(numeral) ? (
-                <div
-                  aria-hidden="true"
-                  className={cx(
-                    'hidden shrink-0 font-display text-[6rem] leading-[0.8] tracking-[-0.03em] md:block',
-                    accent ? 'text-ground-accent' : 'text-ink',
-                  )}
-                >
-                  {numeral}
-                </div>
-              ) : null}
-            </div>
-            <div aria-hidden="true" className={cx('mb-8 mt-6 h-0.5 md:mb-10 md:mt-8', accent ? 'bg-ground-accent' : 'bg-ink')} />
-          </>
+            ) : null}
+          </div>
         ) : null}
-        <div className={cols}>
+        <div className={cx(cols, hasHead && HEAD_GAP)}>
           <div className="flex flex-col gap-7">
             {has(why?.heading) || paragraphs.length ? (
               <div>
-                {has(why?.heading) ? <DiamondHeading>{why.heading}</DiamondHeading> : null}
-                <div className="mt-4 flex max-w-[62ch] flex-col gap-3.5 text-[1rem] leading-[1.65] md:text-[1.0625rem]">
-                  {paragraphs.map((para, i) => (
-                    <p key={i} className="whitespace-pre-line [&_strong]:font-bold">
-                      <InlineBold text={para} />
-                    </p>
-                  ))}
+                {has(why?.heading) ? <SheetSubhead>{why.heading}</SheetSubhead> : null}
+                <div className={cx('flex max-w-[38rem] flex-col gap-3.5 text-[1rem] leading-[1.65] md:text-[1.0625rem]', has(why?.heading) && 'mt-4')}>
+                  <Paragraphs paragraphs={paragraphs} />
                 </div>
               </div>
             ) : null}
@@ -418,20 +424,14 @@ function ClassicSheet({
           <div className={cx('flex flex-col', section ? 'gap-6' : 'gap-10')}>
             {groups.length ? (
               <div>
-                {has(included?.heading) ? <DiamondHeading>{included.heading}</DiamondHeading> : null}
-                <div className="mt-4 flex flex-col gap-6">
+                {has(included?.heading) ? <SheetSubhead>{included.heading}</SheetSubhead> : null}
+                <div className={cx('flex flex-col gap-6', has(included?.heading) && 'mt-4')}>
                   {groups.map((g, gi) => {
                     const items = (g.items ?? []).filter((it) => has(it?.text))
                     return (
                       <div key={g.id ?? gi}>
-                        <h3
-                          className={cx(
-                            'pb-2 font-display text-[0.9375rem] font-normal uppercase',
-                            section ? 'border-b-[1.5px] border-ink tracking-[0.03em]' : 'border-b border-ink/40 tracking-[0.04em]',
-                          )}
-                        >
-                          {g.title}
-                        </h3>
+                        {/* Group title: a sub-head in the body face (rule 1), over one hairline. */}
+                        <h3 className="t-sub m-0 border-b border-divider pb-2 text-[1.0625rem]! md:text-[1.125rem]!">{g.title}</h3>
                         <ul className="mt-3 flex flex-col gap-2.5 text-[0.9375rem] leading-[1.55] md:text-[1rem]">
                           {items.map((it, ii) => (
                             <li key={it.id ?? ii} className="flex gap-3">
@@ -457,14 +457,12 @@ function ClassicSheet({
 
             {diffRows.length ? (
               <div>
-                {has(differentiators?.heading) ? <DiamondHeading>{differentiators.heading}</DiamondHeading> : null}
-                <dl className={cx(has(differentiators?.heading) && 'mt-4')}>
+                {has(differentiators?.heading) ? <SheetSubhead>{differentiators.heading}</SheetSubhead> : null}
+                <dl className={cx('m-0', has(differentiators?.heading) && 'mt-4')}>
                   {diffRows.map((r, i) => (
                     <div key={r.id ?? i} className={cx('py-3.5', i > 0 && 'border-t border-divider')}>
-                      <dt>
-                        <Caption className="text-ink">{r.label}</Caption>
-                      </dt>
-                      <dd className="mt-1.5 text-[0.9375rem] leading-[1.55] md:text-[1rem]">{r.line}</dd>
+                      <dt className="t-meta">{r.label}</dt>
+                      <dd className="m-0 mt-1 text-[0.9375rem] leading-[1.55] md:text-[1rem]">{r.line}</dd>
                     </div>
                   ))}
                 </dl>

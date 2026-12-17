@@ -3,6 +3,7 @@ import React from 'react'
 
 import { AccentHeadline, ArrowText, Media } from '@/components/ui'
 import { serviceLabels } from '@/lib/caseStudyServices'
+import { splitAccentPhrase } from '@/lib/accentPhrase'
 import { cx } from '@/lib/cx'
 import { docPath } from '@/lib/docPath'
 import type { CaseStudy, Media as MediaDoc } from '@/payload-types'
@@ -29,7 +30,7 @@ import type { CaseStudy, Media as MediaDoc } from '@/payload-types'
 export type StudyPreviewSize = 'feature' | 'row' | 'card'
 export type StudyFact = NonNullable<CaseStudy['facts']>[number]
 
-const SMALL_LABEL = 'text-[11px] font-bold uppercase tracking-[0.12em] text-gray-warm'
+const SMALL_LABEL = 't-meta' // composition pass: sentence-case meta, not tracked caps
 
 /** A populated media doc with a file, else null (id-only relations render nothing). */
 const mediaDoc = (m: unknown): MediaDoc | null =>
@@ -69,8 +70,8 @@ export const usableFacts = (facts: CaseStudy['facts']): StudyFact[] =>
 /* --------------------------------- screens -------------------------------- */
 
 /**
- * The desktop screenshot in the site's browser frame (2px ink, hard 6px
- * shadow, the ArticleHero `browser` frame) with the phone screenshot
+ * The desktop screenshot in the site's browser frame (1px hairline, no
+ * shadow: composition rule 4) with the phone screenshot
  * overlapping its lower-right corner. The phone column is reserved inside the
  * wrapper (desktop 86% wide, wrapper padded below), so nothing overflows the
  * container. Without a desktop shot the phone shows alone, centred.
@@ -94,7 +95,7 @@ export function StudyScreens({
   const phone = mobile ? (
     <div
       className={cx(
-        'border-2 border-ink bg-ink shadow-[4px_4px_0_#111]',
+        'border-[3px] border-ink bg-ink',
         desktop ? 'absolute right-0 bottom-0 z-10 w-[22%]' : 'mx-auto w-2/5 max-w-60',
       )}
     >
@@ -107,16 +108,16 @@ export function StudyScreens({
 
   return (
     <div className={cx('relative', mobile && 'pb-[6%]')}>
-      <div className={cx('border-2 border-ink bg-cream shadow-[6px_6px_0_#111]', mobile ? 'w-[86%]' : 'w-full')}>
+      <div className={cx('border border-ink/25 bg-cream', mobile ? 'w-[86%]' : 'w-full')}>
         <div
           aria-hidden="true"
           className={cx(
-            'flex items-center border-b-2 border-ink bg-gray-light',
+            'flex items-center border-b border-ink/25 bg-gray-light',
             compact ? 'h-6 gap-1.5 px-2.5 md:h-7' : 'h-7 gap-1.5 px-2.5 md:h-9 md:gap-2 md:px-3',
           )}
         >
           {[0, 1, 2].map((i) => (
-            <span key={i} className={cx('rounded-badge border-[1.5px] border-ink', compact ? 'size-2' : 'size-2 md:size-2.5')} />
+            <span key={i} className={cx('rounded-badge bg-ink/20', compact ? 'size-2' : 'size-2 md:size-2.5')} />
           ))}
         </div>
         <div className="relative aspect-[16/10] w-full">
@@ -150,8 +151,8 @@ function FactValue({ fact }: { fact: StudyFact }) {
 }
 
 /**
- * The facts. `panel`: the brochure p6 grey strip, three equal cells (label,
- * big value, context) from 640px, stacked below. `inline`: a compact ruled list for
+ * The facts. `panel`: the large figure row (label, big value, context) over a
+ * hairline, three columns from 640px, stacked below (G4: no grey tiles). `inline`: a compact ruled list for
  * previews (label above value, context only when `withContext`).
  */
 export function StudyFacts({
@@ -170,23 +171,19 @@ export function StudyFacts({
 }) {
   if (facts.length === 0) return null
   if (variant === 'panel') {
+    // G4 (2026-12-16): one study treatment everywhere. The large facts (Work feature, case study)
+    // are the home figure row, scaled up: an inline row over one hairline. No grey tiles, no boxes.
     const cols = facts.length === 1 ? '' : facts.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
     return (
-      <dl className={cx('m-0 grid grid-cols-1 bg-gray-light', cols, className)}>
+      <dl className={cx('m-0 grid grid-cols-1 gap-x-10 gap-y-6 border-t border-divider pt-5 md:pt-6', cols, className)}>
         {facts.map((f, i) => (
-          <div
-            key={f.id ?? i}
-            className={cx(
-              'flex flex-col gap-2.5 px-5 py-5.5 md:gap-3 md:px-6.5 md:py-7',
-              i > 0 && 'border-t border-divider sm:border-t-0 sm:border-l',
-            )}
-          >
+          <div key={f.id ?? i} className="flex min-w-0 flex-col gap-1.5 md:gap-2">
             <dt className={SMALL_LABEL}>{f.label}</dt>
-            <dd className="m-0 font-display text-[2.5rem] leading-none sm:text-[2rem] md:text-[2.5rem] lg:text-[3rem]">
+            <dd className="m-0 font-display text-[2rem] leading-none whitespace-nowrap md:text-[2.5rem]">
               <FactValue fact={f} />
             </dd>
             {f.context?.trim() ? (
-              <dd className="m-0 max-w-[36ch] whitespace-pre-line text-small-mobile leading-[1.55] md:text-small">{f.context}</dd>
+              <dd className="m-0 mt-1 max-w-[36ch] whitespace-pre-line text-small-mobile leading-[1.55] text-ink/75 md:text-small">{f.context}</dd>
             ) : null}
           </div>
         ))}
@@ -198,7 +195,7 @@ export function StudyFacts({
       <dl className={cx('m-0 grid border-t border-divider pt-4 text-center', facts.length === 1 ? 'grid-cols-1' : facts.length === 2 ? 'grid-cols-2' : 'grid-cols-3', 'gap-x-3 gap-y-4 md:gap-x-6', className)}>
         {facts.map((f, i) => (
           <div key={f.id ?? i} className="flex min-w-0 flex-col items-center gap-1">
-            <dt className="flex flex-1 items-end justify-center text-[10px] font-bold uppercase tracking-[0.12em] text-gray-warm">{f.label}</dt>
+            <dt className="t-meta flex flex-1 items-end justify-center">{f.label}</dt>
             <dd className="m-0 font-display text-[1.25rem] leading-none md:text-[1.75rem]">
               <FactValue fact={f} />
             </dd>
@@ -216,7 +213,7 @@ export function StudyFacts({
     <dl className={cx('m-0 flex flex-wrap gap-x-8 gap-y-4 border-t border-divider pt-4 md:gap-x-10', className)}>
       {facts.map((f, i) => (
         <div key={f.id ?? i} className="flex flex-col gap-1">
-          <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-warm">{f.label}</dt>
+          <dt className="t-meta">{f.label}</dt>
           <dd className="m-0 font-display text-[1.5rem] leading-none whitespace-nowrap md:text-[1.75rem]">
             <FactValue fact={f} />
           </dd>
@@ -326,14 +323,12 @@ export function StudyPreview({
   const text = (
     <div className="flex min-w-0 flex-col gap-3.5 md:gap-4">
       <StudyKicker study={study} />
-      <AccentHeadline
-        text={study.title}
-        accent={study.accentPhrase}
-        as={headingAs}
-        level={3}
-        accentColor="ground"
-        className={size === 'feature' ? 'lg:!text-[2.25rem] lg:!leading-[1.05]' : undefined}
-      />
+      {size === 'feature' ? (
+        <AccentHeadline text={study.title} accent={study.accentPhrase} as={headingAs} level={3} accentColor="ground" className="lg:!text-[2.25rem] lg:!leading-[1.05]" />
+      ) : (
+        // Composition pass: a preview title is a sub-head (body face), never a second display headline under the section h2.
+        <SubTitle text={study.title} accent={study.accentPhrase} as={headingAs} />
+      )}
       {summary ? (
         <p className={cx('m-0 max-w-[60ch] whitespace-pre-line', size === 'feature' ? 'text-body-mobile md:text-body' : 'text-[0.9375rem] leading-[1.6] md:text-base')}>
           {summary}
@@ -377,5 +372,23 @@ export function StudyPreview({
       {screens}
       {text}
     </article>
+  )
+}
+
+/** A sub-head with the one wine accent phrase (the AccentHeadline accent rule, in the body face). */
+function SubTitle({ text, accent, as: Tag }: { text: string; accent?: string | null; as: 'h2' | 'h3' }) {
+  const parts = splitAccentPhrase(text, accent)
+  return (
+    <Tag className="t-sub m-0 max-w-[30ch] text-pretty">
+      {parts ? (
+        <>
+          {parts[0]}
+          <span className="text-ground-accent">{parts[1]}</span>
+          {parts[2]}
+        </>
+      ) : (
+        text
+      )}
+    </Tag>
   )
 }

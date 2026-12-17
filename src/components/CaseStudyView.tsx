@@ -7,7 +7,7 @@ import { MetricEventBlock, resultsTableToMetricEvent } from '@/blocks/MetricEven
 import { NewsletterBandBlock } from '@/blocks/NewsletterBand/Component'
 import { TestimonialClientVoiceView } from '@/blocks/TestimonialRow/Component'
 import type { BlockData } from '@/blocks/types'
-import { CaseStudyStory } from '@/components/CaseStudyStory'
+import { CaseStudyStory, READING_COLUMN } from '@/components/CaseStudyStory'
 import { PageShell } from '@/components/chrome'
 import { StudyFacts, StudyScreens, studyKicker, studyScreens, studySite, usableFacts } from '@/components/StudyPreview'
 import { ArrowText, Container, Section } from '@/components/ui'
@@ -115,8 +115,11 @@ export function CaseStudyView({ study, labels }: { study: CaseStudy; labels: Cas
     breadcrumb: caseStudyBreadcrumb(study, labels),
     body: [client, study.engagementLine?.trim()].filter(Boolean).join(' · ') || null,
     metaLine: meta || null,
-    summary: { label: labels.inShort, body: study.inShort },
+    // "In short" is rendered below, in the reading column, as a meta label + body text
+    // (rules 3 + 4: no grey box, no tracked-caps label). Same position and order as before.
+    summary: undefined,
   }
+  const inShort = study.inShort?.trim()
 
   const nextStudy: BlockData<'caseStudyCards'> = {
     blockType: 'caseStudyCards',
@@ -131,6 +134,8 @@ export function CaseStudyView({ study, labels }: { study: CaseStudy; labels: Cas
     blockType: 'newsletterBand',
     variant: 'band',
     heading: study.closing?.newsletterHeading,
+    // Rule 5: light, so it does not stack grey-on-grey under the results table.
+    tone: 'light',
   }
 
   const finalCta: BlockData<'finalCTA'> = {
@@ -145,10 +150,21 @@ export function CaseStudyView({ study, labels }: { study: CaseStudy; labels: Cas
       <ReadingProgress />
       <main>
         <HeroBlock {...hero} />
-        {desktop || mobile || facts.length > 0 ? (
-          <Section tone="light" pad="none" className="pt-8 pb-10 md:pt-12 md:pb-14">
-            <Container>
-              <StudyScreens desktop={desktop} mobile={mobile} sizes="(min-width: 1200px) 990px, 90vw" preload />
+        {inShort || desktop || mobile || facts.length > 0 ? (
+          // G1: the hero's reading column (one left edge for hero copy, summary, screens, facts, story, results).
+          <Section tone="light" pad="none" className="pt-6 pb-10 md:pt-8 md:pb-14">
+            <Container className={READING_COLUMN}>
+              {inShort ? (
+                <div className="max-w-[44rem]">
+                  {labels.inShort ? <p className="t-meta">{labels.inShort}</p> : null}
+                  <p className="mt-1.5 text-[1.0625rem] leading-[1.7] whitespace-pre-line md:mt-2">{inShort}</p>
+                </div>
+              ) : null}
+              {desktop || mobile ? (
+                <div className={inShort ? 'mt-10 md:mt-12' : undefined}>
+                  <StudyScreens desktop={desktop} mobile={mobile} sizes="(min-width: 820px) 772px, 90vw" preload />
+                </div>
+              ) : null}
               {site ? (
                 <p className="mt-4 flex justify-end md:mt-5">
                   <a
@@ -164,7 +180,7 @@ export function CaseStudyView({ study, labels }: { study: CaseStudy; labels: Cas
                   </a>
                 </p>
               ) : null}
-              <StudyFacts facts={facts} variant="panel" className={desktop || mobile ? 'mt-6 md:mt-8' : undefined} />
+              <StudyFacts facts={facts} variant="panel" className={desktop || mobile || inShort ? 'mt-6 md:mt-8' : undefined} />
             </Container>
           </Section>
         ) : null}
@@ -180,7 +196,7 @@ export function CaseStudyView({ study, labels }: { study: CaseStudy; labels: Cas
           {...nextStudy}
           currentStudy={{ id: study.id, studyNumber: study.studyNumber, publishedAt: study.publishedAt }}
         />
-        <NewsletterBandBlock {...newsletter} />
+        <NewsletterBandBlock {...newsletter} column="reading" />
         <FinalCTABlock {...finalCta} />
       </main>
     </PageShell>

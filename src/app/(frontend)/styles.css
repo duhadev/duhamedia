@@ -183,6 +183,47 @@
 }
 
 /*
+ * Composition system (homepage composition pass, 2026-12-16; experiment).
+ * The page reads as one piece when every section speaks the same four roles:
+ *
+ *   display  Archivo Black caps. ONLY the hero h1, section h2s and figures
+ *            (stats, step numbers). Never a card title, name, label or button.
+ *   t-sub    DM Sans 700, sentence case: every h3 / card title / person name.
+ *   t-meta   DM Sans 600, sentence case, grey: every small label that is not
+ *            the section eyebrow (column kickers, stat labels, tags, roles).
+ *   eyebrow  the ONE tracked-caps label, once per section, above its h2
+ *            (<Eyebrow>, <SectionHead>).
+ *
+ * Containers: hairlines (1px divider) only. No 2px ink boxes, no hard offset
+ * shadows on content (shadows stay an interaction cue on buttons).
+ */
+@utility t-sub {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  @media (width >= 48rem) {
+    font-size: 1.5rem;
+  }
+}
+@utility t-meta {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  /* #5F5A53: the Home B mockups' small-grey value (design-reference/home-b-2026-11-09/README.md).
+     6.83:1 on cream #FFF, 6.26:1 on gray-light #F5F5F4; gray-warm #747069 is only 4.51:1 on grey. */
+  color: #5f5a53;
+  @media (width >= 48rem) {
+    font-size: 0.875rem;
+  }
+}
+
+/*
  * Interaction system (hover / focus / press), approved 2026-10-29.
  * Rule: FILLED lifts, OUTLINED fills, a TEXT LINK redraws its rule, an ARROW
  * advances. Mechanical and certain: square, hard ink offset shadow, no glow,
@@ -383,4 +424,72 @@
   from {
     background-size: 0% 2px;
   }
+}
+
+/*
+ * Rule 5 ground alternation (docs/design-rules.md §5, final composition pass 2026-12-16).
+ * Unlayered on purpose: it must win over the Section's bg-cream / bg-gray-light utilities.
+ *
+ * Scope: a <main data-grounds="auto"> (PageView, every `pages` doc). Each top-level <Section> carries
+ * data-ground (src/components/ui/Section.tsx):
+ *   auto  light/grey content section (the default): its ground is set HERE by position, the block's own
+ *         tone or Background field is overridden;
+ *   lead  the ink service hero: keeps its ink but counts as position 1, so the first section after it is white;
+ *   fixed keeps its own ground and does not count (light heroes, the BookingEmbed flow panel, legal);
+ *   join  takes the ground of the section directly above it and does not count (one document:
+ *         a FAQ group run, a service and its toolkit, an article and its facts; RenderBlocks JOINS);
+ *   (none) ink bands: Mini CTA, Final CTA. They keep their ink and do not count.
+ * Counted sections alternate grey, white, grey... from the top, so the first section after a light hero is
+ * grey and the ground after an ink band is the opposite of the one before it. Sections that render nothing
+ * leave no element, so they never take a slot. Adjacent counted grounds always differ, so their own
+ * hairline seams are dropped: the ground change is the seam. A join keeps its seam (same ground, one
+ * document). Inner surfaces that must match or invert the ground use var(--section-ground) /
+ * var(--section-alt), set on every light/grey Section.
+ */
+[data-tone='light'] {
+  --section-ground: var(--color-cream);
+  --section-alt: var(--color-gray-light);
+}
+[data-tone='grey'] {
+  --section-ground: var(--color-gray-light);
+  --section-alt: var(--color-cream);
+}
+[data-grounds='auto'] > :is(
+    [data-ground=auto]:nth-child(odd of :is([data-ground=auto],[data-ground=lead])),
+    [data-ground=auto]:nth-child(odd of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join],
+    [data-ground=auto]:nth-child(odd of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join] + [data-ground=join],
+    [data-ground=auto]:nth-child(odd of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join] + [data-ground=join] + [data-ground=join],
+    [data-ground=auto]:nth-child(odd of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join] + [data-ground=join] + [data-ground=join] + [data-ground=join],
+    [data-ground=auto]:nth-child(odd of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join] + [data-ground=join] + [data-ground=join] + [data-ground=join] + [data-ground=join]
+  ) {
+  --section-ground: var(--color-gray-light);
+  --section-alt: var(--color-cream);
+  --ix-ground: var(--color-gray-light);
+  background-color: var(--color-gray-light);
+}
+[data-grounds='auto'] > :is(
+    [data-ground=auto]:nth-child(even of :is([data-ground=auto],[data-ground=lead])),
+    [data-ground=auto]:nth-child(even of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join],
+    [data-ground=auto]:nth-child(even of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join] + [data-ground=join],
+    [data-ground=auto]:nth-child(even of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join] + [data-ground=join] + [data-ground=join],
+    [data-ground=auto]:nth-child(even of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join] + [data-ground=join] + [data-ground=join] + [data-ground=join],
+    [data-ground=auto]:nth-child(even of :is([data-ground=auto],[data-ground=lead])) + [data-ground=join] + [data-ground=join] + [data-ground=join] + [data-ground=join] + [data-ground=join]
+  ) {
+  --section-ground: var(--color-cream);
+  --section-alt: var(--color-gray-light);
+  --ix-ground: var(--color-cream);
+  background-color: var(--color-cream);
+}
+[data-grounds='auto'] > [data-ground=auto] {
+  border-top-width: 0;
+  border-bottom-width: 0;
+}
+/* Hand-composed mains (case study, posts): a hairline is drawn only between sections on the same ground. */
+main:not([data-grounds='auto']) > :is([data-tone='light'] + [data-tone='grey'], [data-tone='grey'] + [data-tone='light'], [data-tone='dark'] + [data-tone]) {
+  border-top-width: 0;
+}
+main:not([data-grounds='auto']) > [data-tone]:has(+ [data-tone='dark']),
+main:not([data-grounds='auto']) > [data-tone='light']:has(+ [data-tone='grey']),
+main:not([data-grounds='auto']) > [data-tone='grey']:has(+ [data-tone='light']) {
+  border-bottom-width: 0;
 }

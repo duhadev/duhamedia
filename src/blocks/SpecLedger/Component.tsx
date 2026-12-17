@@ -1,14 +1,17 @@
 import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
-import { Caption, DiamondHeading } from '@/components/BrochureParts'
-import { AccentHeadline, Container, Eyebrow, Media, Section } from '@/components/ui'
+import { DiamondHeading } from '@/components/BrochureParts'
+import { AccentHeadline, Container, Eyebrow, HEAD_GAP, Media, Section, SectionHead } from '@/components/ui'
 import { CMSLink, resolveLinkHref } from '@/components/ui/CMSLink'
 import { cx } from '@/lib/cx'
 
 import { TOOL_LOGOS, type ToolLogo, type ToolLogoDef } from './toolLogos'
 
-export type SpecLedgerData = BlockData<'specLedger'>
+export type SpecLedgerData = BlockData<'specLedger'> & {
+  /** Not a field: RenderBlocks sets it when this block directly follows the section it belongs to (rule 5 join). */
+  groundJoin?: boolean
+}
 
 type Item = NonNullable<SpecLedgerData['items']>[number]
 
@@ -262,7 +265,7 @@ function ListVariant({ props, items }: { props: SpecLedgerData; items: Item[] })
   const grey = !props.tone || props.tone === 'auto' || props.tone === 'grey'
   const Caption = hasText(heading) ? 'p' : 'h2'
   return (
-    <Section tone={grey ? 'grey' : 'light'} pad="none" className="py-12 md:py-16">
+    <Section ground={props.groundJoin ? 'join' : undefined} tone={grey ? 'grey' : 'light'} pad="none" className="py-12 md:py-16">
       <div className="mx-auto max-w-205 px-container-mobile md:px-container">
         {hasText(heading) ? <AccentHeadline text={heading} accent={accentPhrase} level="section" className="mb-5 md:mb-6" /> : null}
         {hasText(eyebrow) ? (
@@ -354,10 +357,11 @@ function TileMark({ item, size = 'size-7 md:size-8' }: { item: Item; size?: stri
 function ToolsTiles({ props, items }: { props: SpecLedgerData; items: Item[] }) {
   const { heading, note, footnote } = props
   return (
-    <Section tone={props.tone === 'grey' ? 'grey' : 'light'} pad="none" className="pb-16 md:pb-24">
+    <Section ground={props.groundJoin ? 'join' : undefined} tone={props.tone === 'grey' ? 'grey' : 'light'} pad="none" className="pb-16 md:pb-24">
       <Container>
         <div className="border-t border-divider pt-6">
-          {hasText(heading) ? <Caption className="mb-4">{heading}</Caption> : null}
+          {/* A strip caption under the service sheet, not a section eyebrow: meta (rule 3). */}
+          {hasText(heading) ? <p className="t-meta m-0 mb-4">{heading}</p> : null}
           {hasText(note) ? <p className="-mt-2 mb-4 text-small text-gray-warm">{note}</p> : null}
           <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] md:gap-3">
             {items.map((item, i) => (
@@ -403,22 +407,16 @@ function ToolsGrid({ props, items }: { props: SpecLedgerData; items: Item[] }) {
   const tileLabel = linkTile?.link?.label?.trim()
   const short = linkTile?.shortLabel?.trim()
   return (
-    <Section tone={props.tone === 'grey' ? 'grey' : 'light'} pad="none" className="border-t border-divider py-14 md:py-18">
+    <Section ground={props.groundJoin ? 'join' : undefined} tone={props.tone === 'grey' ? 'grey' : 'light'}>
       <Container>
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-12">
-          <div className="md:min-w-0 md:flex-1">
-            {hasText(eyebrow) ? (
-              <Eyebrow tick={eyebrowTick === true} muted>
-                {eyebrow}
-              </Eyebrow>
-            ) : null}
-            {hasText(heading) ? (
-              <AccentHeadline text={heading} accent={accentPhrase} accentColor="ground" level="section" className={cx(hasText(eyebrow) && 'mt-4')} />
-            ) : null}
-          </div>
-          {hasText(note) ? <p className="m-0 text-body-mobile text-gray-warm md:w-88 md:shrink-0 md:text-body">{note}</p> : null}
-        </div>
-        <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-px border border-divider bg-divider p-0 md:mt-8 md:grid-cols-3 lg:grid-cols-4">
+        <SectionHead
+          eyebrow={hasText(eyebrow) ? eyebrow : null}
+          tick={eyebrowTick === true}
+          heading={hasText(heading) ? heading : null}
+          accent={accentPhrase}
+          lede={hasText(note) ? note : null}
+        />
+        <ul className={`${HEAD_GAP} m-0 grid list-none grid-cols-2 gap-px border border-divider bg-divider p-0 md:grid-cols-3 lg:grid-cols-4`}>
           {items.map((item, i) => (
             <li key={item.id ?? i} className="flex min-h-12 items-center gap-2.5 bg-cream p-3.5 md:gap-3.5 md:px-5 md:py-4.5">
               <TileMark item={item} size="size-6 md:size-7" />
@@ -429,8 +427,8 @@ function ToolsGrid({ props, items }: { props: SpecLedgerData; items: Item[] }) {
               {item.tag === 'build' || item.tag === 'grow' ? (
                 <span
                   className={cx(
-                    'max-lg:hidden text-[0.625rem] font-bold uppercase tracking-[0.12em]',
-                    item.tag === 'grow' ? 'text-ground-accent' : 'text-gray-warm',
+                    't-meta max-lg:hidden capitalize',
+                    item.tag === 'grow' && 'text-ground-accent!',
                   )}
                 >
                   {item.tag}
@@ -445,7 +443,8 @@ function ToolsGrid({ props, items }: { props: SpecLedgerData; items: Item[] }) {
                 aria-label={tileLabel}
                 className="flex h-full min-h-12 w-full items-center justify-between gap-3 p-3.5 text-cream no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cream md:px-5 md:py-4.5"
               >
-                <span className="font-display text-[0.8125rem] uppercase leading-[1.2] md:text-[0.9375rem]">
+                {/* live filled ink tile + boxed arrow (QA 2026-12-16); label in the body face (rule 1) */}
+                <span className="text-[0.875rem] leading-[1.25] font-bold md:text-[0.9375rem]">
                   {short ? (
                     <>
                       <span className="md:hidden">{short}</span>
@@ -489,6 +488,7 @@ function ToolsCatalog({ props, items }: { props: SpecLedgerData; items: Item[] }
   const groups = groupCatalog(items)
   return (
     <Section
+      ground={props.groundJoin ? 'join' : undefined}
       tone={props.tone === 'grey' ? 'grey' : 'light'}
       pad="none"
       id={hasText(anchorId) ? anchorId : undefined}
@@ -539,7 +539,7 @@ function ToolsVariant({ props, items }: { props: SpecLedgerData; items: Item[] }
   return (
     // Bottom pad trimmed (owner QA 2026-11-08): the ruled tools row, not the quiet footnote, reads as the
     // section end, so rule -> next section content lands on one section boundary (64 + 64 at md+).
-    <Section tone={props.tone === 'grey' ? 'grey' : 'light'} pad="none" className="pb-3 md:pb-8">
+    <Section ground={props.groundJoin ? 'join' : undefined} tone={props.tone === 'grey' ? 'grey' : 'light'} pad="none" className="pb-3 md:pb-8">
       <Container>
         {hasText(heading) ? <DiamondHeading>{heading}</DiamondHeading> : null}
         {hasText(note) ? <p className="mt-2 text-body-mobile text-gray-warm md:text-body">{note}</p> : null}
@@ -611,7 +611,7 @@ export function SpecLedgerBlock(props: SpecLedgerData) {
   const openFirst = firstOpen !== false
 
   return (
-    <Section tone={grey ? 'grey' : 'light'} pad="none" className={sectionClass}>
+    <Section ground={props.groundJoin ? 'join' : undefined} tone={grey ? 'grey' : 'light'} pad="none" className={sectionClass}>
       <Container>
         {hasText(heading) ? (
           <AccentHeadline text={heading} accent={accentPhrase} level="section" className="mb-5 md:mb-6" />

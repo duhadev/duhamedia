@@ -4,10 +4,11 @@ import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
 
-import { AccentHeadline, Container, Eyebrow, Section } from '@/components/ui'
+import { Container, HEAD_GAP, Section } from '@/components/ui'
 import type { Testimonial } from '@/payload-types'
 
-import { SORT, resolvePicks, sourceWhere, toQuery } from './data'
+import { SORT, loadFallbackStudy, resolvePicks, sourceWhere, toQuery } from './data'
+import { EmptyNote, FallbackStudy, WallHead } from './fallback'
 import { FEED_LIST, FeedItems, toFeedCard, type FeedCardData, type FeedLabels } from './feed'
 import { FeedLoadMore } from './LoadMore'
 import { ReviewWallMasonry } from './wall'
@@ -21,9 +22,12 @@ const clampPageSize = (n: number | null | undefined): number => Math.min(24, Mat
  * desktop + mobile builds). Server component; the only client code is the
  * Load More island (LoadMore.tsx), mounted only when there is more to show.
  *
- * Empty state (decided): with no published testimonial to show, the section
- * renders nothing (the hero and Final CTA still read whole), unless the
- * editor set `emptyNote`, which renders as one quiet line. Never "coming soon".
+ * Empty state (G5, docs/design-rules.md, 2026-12-16): with no published
+ * testimonial to show, the section renders in place as a grey band: its header
+ * (when set), then the featured PUBLISHED case study as a `row` preview (real,
+ * published data only), then the editor's optional `emptyNote`. With neither a
+ * published study nor a note it renders nothing. Never "coming soon", never a
+ * stand-in review.
  */
 export async function ReviewWallBlock(props: ReviewWallProps) {
   if (props.variant === 'wall') return <ReviewWallMasonry {...props} />
@@ -67,29 +71,22 @@ export async function ReviewWallBlock(props: ReviewWallProps) {
     studyLink: props.studyLinkLabel ?? 'Read the full case study',
   }
 
-  const header =
-    props.eyebrow?.trim() || props.heading?.trim() ? (
-      <div className="mb-7 md:mb-10">
-        {props.eyebrow?.trim() ? (
-          <Eyebrow tick={props.eyebrowTick !== false} className="mb-4.5">
-            {props.eyebrow}
-          </Eyebrow>
-        ) : null}
-        {props.heading?.trim() ? <AccentHeadline text={props.heading} accent={props.accentPhrase} level="section" /> : null}
-      </div>
-    ) : null
+  const hasHead = Boolean(props.eyebrow?.trim() || props.heading?.trim())
+  const header = hasHead ? <WallHead props={props} /> : null
 
   if (cards.length === 0) {
     const note = props.emptyNote?.trim()
-    if (!note) {
-      console.warn('[ReviewWall] no published testimonials to show; rendering nothing')
+    const study = await loadFallbackStudy()
+    if (!study && !note) {
+      console.warn('[ReviewWall] no published testimonials and no published featured study; rendering nothing')
       return null
     }
     return (
-      <Section tone="light" pad="none" className="pt-2 pb-8 md:pt-6 md:pb-section">
+      <Section tone="grey">
         <Container>
           {header}
-          <p className="m-0 max-w-[62ch] whitespace-pre-line border-t border-divider pt-5 text-small-mobile text-gray-warm md:text-small">{note}</p>
+          {study ? <FallbackStudy study={study} props={props} /> : null}
+          {note ? <EmptyNote note={note} className={study ? 'mt-10 md:mt-14' : hasHead ? HEAD_GAP : undefined} /> : null}
         </Container>
       </Section>
     )
@@ -101,6 +98,7 @@ export async function ReviewWallBlock(props: ReviewWallProps) {
     <Section tone="light" pad="none" className="pt-2 pb-8 md:pt-6 md:pb-section">
       <Container>
         {header}
+        <div className={hasHead ? HEAD_GAP : undefined}>
         {more ? (
           <FeedLoadMore
             initialCards={cards}
@@ -118,6 +116,7 @@ export async function ReviewWallBlock(props: ReviewWallProps) {
             <FeedItems cards={cards} labels={labels} />
           </ul>
         )}
+        </div>
       </Container>
     </Section>
   )

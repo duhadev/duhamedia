@@ -178,10 +178,11 @@ A **build unit** is one of: a collection config, a global config, a block (Paylo
 2. Dispatch `block-coder` (blocks) or `schema-architect` (collections/globals).
 3. Dispatch `integrator` to wire the unit in: config registration, page layout-builder, `RenderBlocks` mapping, revalidation, types, migration.
 4. Dispatch `dev-docs` (continuous, no gate).
-5. Dispatch `qa-reviewer` and `seo-auditor` (`scope: unit`) in parallel. Both are read-only.
-6. Present **Gate 1** (visual + editability) and **Gate 2** (SEO). Findings → Rework loop → re-present.
-7. After both clear, dispatch `marketing-docs`, commit, push to `main` (which deploys to staging).
-8. When a page's last block clears, run `seo-auditor` `scope: page`, then mark the page ready for Phase 4.
+5. **Pre-QA: dispatch `design-critic`** on every page the unit appears on (whole page, all sections together, 390/768/1440). Show its ranked findings + proposed system rules to the human; approved items go to `block-coder` before QA. Added 2026-12-16 after per-unit QA let the homepage degrade as a whole.
+6. Dispatch `qa-reviewer` and `seo-auditor` (`scope: unit`) in parallel. Both are read-only.
+7. Present **Gate 1** (visual + editability) and **Gate 2** (SEO). Findings → Rework loop → re-present.
+8. After both clear, dispatch `marketing-docs`, commit, push to `main` (which deploys to staging).
+9. When a page's last block clears, run `seo-auditor` `scope: page`, then mark the page ready for Phase 4.
 
 ### Block showcase sandbox → **Gate K**
 
@@ -489,6 +490,7 @@ Every subagent starts with a fresh context window. The dispatch prompt is the *o
 | `integrator` | unit files list, registration points, whether a migration is expected, relevant existing config context |
 | `automation-engineer` | event type/form, triggering unit + confirmation it cleared its gates, the events-table row, confirmation the needed env var *names* exist (never values), the test identity |
 | `qa-reviewer` | dev or staging URL, admin URL + confirmation a test login exists, design crop path, unit/page name, states to capture (populated / fallback / draft-preview / embed-vs-link) |
+| `design-critic` | page(s) + URL(s) (local, staging, or live via public GET), what changed recently, scratch output dir. Pre-QA, before Gate K, Gate 3 and any release that changes a page's composition |
 | `seo-auditor` | scope (`unit` / `page` / `site`), unit/page name, URL. Unit scope at Gate 2; page scope when a page's last unit lands; site scope at Gate 3 only |
 | `dev-docs` | unit name, page, position relative to existing entries |
 | `marketing-docs` | unit name, page, position, confirmation that Gate 1 and Gate 2 (or Gate A) cleared |
@@ -631,6 +633,7 @@ Findings produce fixes as the normal path:
 |---|---|---|
 | **Gate 0** | End of Phase 0 | `DECISIONS.md`: repo inventory + restructure path, redirect map, versions, migration method, DB-less build plan, plugins, Resend/Turnstile/Nextcloud findings, the Gate 0 questions |
 | **Gate S** | End of Phase 2 (and any later schema delta) | `SCHEMA.md`: collections, globals, blocks, page-section mapping, access control |
+| **Design pass** | Pre-QA, per changed page | `design-critic` whole-page review: verdict, ranked findings, proposed system rules. Human picks what becomes work |
 | **Gate 1** | Per unit | `qa-reviewer` report + screenshots (public + admin), editability spot-check |
 | **Gate 2** | Per unit, separate from Gate 1 | `seo-auditor` unit findings + proposed fixes; the human decides what gets dispatched |
 | **Gate A** | Per integration event | `automation-engineer` verification proofs, payload, signing/idempotency/failure-path evidence, env var names |

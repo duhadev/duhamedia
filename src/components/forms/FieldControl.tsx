@@ -7,14 +7,16 @@ import { cx } from '@/lib/cx'
 
 /**
  * One form-builder input field (PayloadForm's renderer). DS `Input` look:
- * uppercase label, 2px border, `--radius-sm`, 44px min height, accent focus.
+ * 2px border, `--radius-sm`, 44px min height, accent focus. Label per
+ * docs/design-rules.md G3: DM Sans 600, 14px, letter-case as entered, never
+ * tracked caps (a form label is not a section label).
  */
 
 export type InputField = Exclude<PublicFormField, { blockType: 'message' }>
 
 export type FieldSlots = Partial<Record<'field' | 'fieldWide' | 'label' | 'control' | 'error' | 'option', string>>
 
-const LABEL = 'font-body text-label uppercase tracking-eyebrow'
+const LABEL = 'font-body text-small font-semibold'
 const CONTROL_BASE =
   'w-full min-h-target rounded-sm border-2 px-3.5 py-3 font-body text-base font-medium outline-none transition-colors duration-180 ease-out'
 const CONTROL_TONE = {

@@ -186,9 +186,17 @@ const LOGO_MASK: React.CSSProperties = {
   maskRepeat: 'no-repeat',
 }
 
-const SECTION_LABEL = 'text-[10px] font-bold uppercase tracking-[0.1em] text-gray-warm'
-const SITE_ROW =
-  'flex min-h-16 items-center gap-3.5 border border-divider p-4.5 text-ink no-underline transition-colors duration-180 ease-out hover:bg-gray-light hover:text-ink focus-visible:bg-gray-light'
+/*
+ * Composition pass G8 (docs/design-rules.md, 2026-12-16): ONE tile style, a hairline outline, for
+ * every social and site link; labels in the body face (DM Sans 700, 18px), letter-case as entered,
+ * so a social handle keeps its real case. Only the Book a call tile is filled ink (dominant by spec).
+ * The two list labels are `t-meta` (rule 3); the identity strip's metric label is `t-meta` too and
+ * its tagline is a body-face sub-head (rule 1: display type is for the figure only).
+ */
+const SECTION_LABEL = 't-meta'
+const TILE =
+  'flex min-h-15 items-center gap-3.5 border border-divider px-4.5 py-4 text-ink no-underline transition-colors duration-180 ease-out hover:bg-gray-light hover:text-ink focus-visible:bg-gray-light'
+const TILE_LABEL = 'min-w-0 text-[1.125rem] leading-[1.25] font-bold break-words'
 
 /** Pure render (exported for previews/tests): everything resolved, no I/O. */
 export function LinkStackView({
@@ -231,7 +239,7 @@ export function LinkStackView({
   return (
     <section aria-labelledby={`${uid}-id`} className="mx-auto flex w-full max-w-120 flex-col">
       {/* Identity strip */}
-      <div className="relative flex flex-col gap-3.5 overflow-hidden border-b-2 border-ink bg-gray-light px-5 py-7 md:gap-4 md:px-6 md:py-8">
+      <div className="relative flex flex-col gap-3.5 overflow-hidden bg-gray-light px-5 py-7 md:gap-4 md:px-6 md:py-8">
         <div
           aria-hidden="true"
           style={LOGO_MASK}
@@ -245,12 +253,10 @@ export function LinkStackView({
             <span className="block font-display text-[4rem] leading-[0.92] font-normal tracking-[-0.02em] text-ground-accent md:text-[4.5rem]">
               {metric.value}
             </span>
-            <span className="mt-2 block font-display text-[1.0625rem] leading-[1.15] font-normal uppercase md:text-[1.125rem]">
-              {metric.label}
-            </span>
+            <span className="t-meta mt-2.5 block text-ink!">{metric.label}</span>
           </p>
         ) : fallback ? (
-          <p className="relative z-10 m-0 max-w-60 font-display text-[1.125rem] leading-[1.15] font-normal text-balance uppercase md:max-w-74 md:text-h3-mobile">{fallback}</p>
+          <p className="t-sub relative z-10 m-0 max-w-60 text-balance md:max-w-74">{fallback}</p>
         ) : null}
       </div>
 
@@ -261,7 +267,7 @@ export function LinkStackView({
             link={primary?.link}
             className="ix-lift flex min-h-target items-center justify-between gap-3.5 bg-ink px-5 py-5.5 text-cream no-underline md:py-6"
           >
-            <span className="font-display text-[1.5rem] leading-[1.05] font-normal uppercase">{primary?.link?.label}</span>
+            <span className="t-sub">{primary?.link?.label}</span>
             <Icon name="arrow-up-right" className="ix-arrow-ne size-6.5" />
           </CMSLink>
           {capacity ? <CapacityLine c={capacity} /> : null}
@@ -278,10 +284,10 @@ export function LinkStackView({
                 <li key={s.id ?? i}>
                   <CMSLink
                     link={{ type: 'custom', url: s.url, label: s.handle, newTab: true }}
-                    className="ix-lift flex min-h-15 items-center gap-3.5 bg-gray-light px-4.5 py-4 text-ink no-underline"
+                    className={TILE}
                   >
-                    <Icon name={s.platform} className="size-6" />
-                    <span className="min-w-0 font-display text-[1.125rem] leading-[1.15] font-normal break-words uppercase">
+                    <Icon name={s.platform} className="size-6 text-ground-accent" />
+                    <span className={TILE_LABEL}>
                       <span className="sr-only">{PLATFORM_NAMES[s.platform] ?? s.platform}: </span>
                       {s.handle}
                     </span>
@@ -315,9 +321,9 @@ export function LinkStackView({
 function SiteRow({ icon, link, extra }: { icon: string; link: CMSLinkData; extra?: string | null }) {
   const external = link.newTab || ((link.type ?? 'internal') === 'custom' && /^https?:/i.test(link.url ?? ''))
   const a = (
-    <CMSLink link={link} className={SITE_ROW}>
+    <CMSLink link={link} className={TILE}>
       <Icon name={icon} className="size-6 text-ground-accent" />
-      <span className="min-w-0 font-display text-[1.25rem] leading-[1.15] font-normal break-words uppercase">
+      <span className={TILE_LABEL}>
         {link.label}
         {extra ? <span className="sr-only">: {extra}</span> : null}
       </span>
@@ -334,12 +340,12 @@ function CapacityLine({ c }: { c: Capacity }) {
   return (
     <div role="group" aria-labelledby={`${uid}-s`} aria-describedby={`${uid}-r`}>
       <p id={`${uid}-s`} className="m-0 flex items-center justify-between gap-3">
-        {c.label ? <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-gray-warm">{c.label}</span> : null}
-        <span className={cx('font-display text-[0.9375rem] leading-none font-normal text-ground-accent', !c.label && 'mr-auto')}>
+        {c.label ? <span className="t-meta">{c.label}</span> : null}
+        <span className={cx('text-[0.9375rem] leading-tight font-bold text-ground-accent md:text-base', !c.label && 'mr-auto')}>
           {c.statistic}
         </span>
       </p>
-      <p id={`${uid}-r`} className="m-0 mt-1 text-[0.75rem] leading-[1.4] text-gray-warm">
+      <p id={`${uid}-r`} className="m-0 mt-1 text-[0.8125rem] leading-[1.45] text-[#5F5A53]">
         {c.reason}
       </p>
     </div>

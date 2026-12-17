@@ -52,7 +52,8 @@ export function Error404View({ code, heading, body, links }: Error404Data = {}) 
             {numeral}
           </span>
         ) : null}
-        <div className="mt-5 max-w-[34ch] text-[1.0625rem] leading-[1.6] md:mt-6 md:max-w-[44ch] md:text-body">
+        {/* Phones: 16rem keeps the line clear of the sun mark (its left edge sits ~283px in at 390). */}
+        <div className="mt-5 max-w-[16rem] text-[1.0625rem] leading-[1.6] md:mt-6 md:max-w-[44ch] md:text-body">
           <h1 className="m-0 inline text-[length:inherit] font-[inherit] leading-[inherit]">{title}</h1>
           {text ? <> {text}</> : null}
         </div>

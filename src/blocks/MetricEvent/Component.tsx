@@ -1,11 +1,15 @@
 import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
-import { AccentHeadline, Container, Eyebrow, Section } from '@/components/ui'
+import { Container, Eyebrow, Section, type SectionTone } from '@/components/ui'
+import { splitAccentPhrase } from '@/lib/accentPhrase'
 import { cx } from '@/lib/cx'
 import type { CaseStudy } from '@/payload-types'
 
-export type MetricEventData = BlockData<'metricEvent'>
+export type MetricEventData = BlockData<'metricEvent'> & {
+  /** Not a field: RenderBlocks sets it on `facts` directly after a RichContent article (rule 5 join: one document). */
+  groundJoin?: boolean
+}
 
 /**
  * Maps `case-studies.resultsTable` to this block's props so the case-study
@@ -40,7 +44,8 @@ const direction = (change: string): Direction => {
   return 'none'
 }
 
-const TH = 'text-[10px] font-bold uppercase tracking-[0.1em] text-gray-warm'
+// Rule 3: column heads and captions are meta labels (t-meta, >= 12px, sentence case, #5F5A53), never tracked caps.
+const TH = 't-meta'
 
 /**
  * MetricEvent, `table` variant (Case Study.dc.html "Results table", desktop +
@@ -52,7 +57,7 @@ const TH = 'text-[10px] font-bold uppercase tracking-[0.1em] text-gray-warm'
  * elements are re-displayed as grid. The change never relies on colour: it
  * carries its own sign, an arrow glyph (aria-hidden) and a screen-reader word.
  */
-function MetricTable({ eyebrow, eyebrowTick, heading, accentPhrase, columns, items, note }: MetricEventData) {
+function MetricTable({ eyebrow, heading, accentPhrase, columns, items, note }: MetricEventData) {
   const rows = (items ?? []).filter((r) => r?.label?.trim() && r?.value?.trim())
   if (!rows.length) {
     console.warn('[MetricEvent] table variant has no valid rows (label + value required); rendering nothing.')
@@ -71,20 +76,23 @@ function MetricTable({ eyebrow, eyebrowTick, heading, accentPhrase, columns, ite
   const methodNote = note?.trim()
 
   return (
-    <Section tone="grey" pad="none" className="border-y-2 border-ink pt-9 pb-8 md:py-14">
+    // Rule 4: the grey ground frames the table; no 2px ink rules around it.
+    <Section tone="grey" pad="none" className="pt-9 pb-8 md:py-14">
       <Container className="md:max-w-205">
         {eyebrowText ? (
-          <Eyebrow tick={eyebrowTick === true} muted>
+          // G10: the section eyebrow always carries the tick.
+          <Eyebrow tick muted>
             {eyebrowText}
           </Eyebrow>
         ) : null}
         {title ? (
-          <AccentHeadline text={title} accent={accentPhrase} level={3} className="mt-3 md:mt-4" />
+          // Rule 1: an in-section heading is a sub-head (t-sub, body face), not display caps.
+          <SubHead text={title} accent={accentPhrase} className="mt-3 md:mt-4" />
         ) : null}
-        <table role="table" className="mt-4.5 w-full border-t-2 border-ink md:mt-5">
+        <table role="table" className="mt-4.5 w-full border-t border-ink/25 md:mt-5">
           <caption className="sr-only">{caption}</caption>
           <thead role="rowgroup" className="max-md:sr-only">
-            <tr role="row" className="border-b border-gray-warm/50">
+            <tr role="row" className="border-b border-divider">
               <th role="columnheader" scope="col" className={cx(TH, 'w-[28%] py-2.5 pr-4 text-left')}>
                 {heads.measure}
               </th>
@@ -114,7 +122,7 @@ function MetricTable({ eyebrow, eyebrowTick, heading, accentPhrase, columns, ite
                   role="row"
                   className={cx(
                     'max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:py-3.5',
-                    last ? 'border-b-2 border-ink' : 'border-b border-divider',
+                    last ? 'border-b border-ink/25' : 'border-b border-divider',
                   )}
                 >
                   <th
@@ -200,7 +208,7 @@ function MetricTable({ eyebrow, eyebrowTick, heading, accentPhrase, columns, ite
  * the table caption ("The company, in numbers"). A real <table>; no colour-only
  * meaning. Rows without both label and value are skipped (never a blank row).
  */
-function MetricFacts({ eyebrow, heading, accentPhrase, items, note, width }: MetricEventData) {
+function MetricFacts({ eyebrow, heading, accentPhrase, items, note, width, groundJoin, tone = 'light' }: MetricEventData & { tone?: SectionTone }) {
   const rows = (items ?? []).filter((r) => r?.label?.trim() && r?.value?.trim())
   if (!rows.length) {
     console.warn('[MetricEvent] facts variant has no valid rows (label + value required); rendering nothing.')
@@ -211,54 +219,74 @@ function MetricFacts({ eyebrow, heading, accentPhrase, items, note, width }: Met
   const methodNote = note?.trim()
   const wide = width === 'wide'
 
+  // G1: one reading column (44rem) on the page's left edge: the caption sits above the table, no side
+  // column. `wide` (About) keeps the site container so its left edge is the hero's and the article's.
+  // `tone` and `groundJoin` are not fields. Rule 5: joined to the article above (RenderBlocks), the facts
+  // continue it on its ground (small top gap under the article's own bottom padding); on a ground of their
+  // own they take the full section rhythm (rule 8).
   return (
-    <Section tone="light" pad="none" className={wide ? 'pt-3 pb-14 md:pb-24' : 'pt-3 pb-8'}>
-      <Container
-        className={
-          wide
-            ? 'lg:grid lg:grid-cols-[minmax(0,17rem)_minmax(0,66ch)] lg:gap-x-14 lg:[&>*]:col-start-2 lg:[&>.me-side]:col-start-1 lg:[&>.me-side]:row-start-1'
-            : 'md:max-w-205'
-        }
-      >
-        {wide && caption ? (
-          <p aria-hidden="true" className={cx(TH, 'me-side hidden tracking-[0.12em] lg:block lg:pt-4')}>
-            {caption}
-          </p>
-        ) : null}
-        {title ? <AccentHeadline text={title} accent={accentPhrase} level={3} className="mt-2" /> : null}
-        <table className="mt-3.5 w-full border-collapse text-left text-[1rem]">
-          {caption ? (
-            <caption className={cx(TH, 'pb-3 text-left tracking-[0.12em]', wide && 'lg:sr-only')} style={{ captionSide: 'top' }}>
-              {caption}
-            </caption>
-          ) : (
-            <caption className="sr-only">{title || 'Facts'}</caption>
-          )}
-          <tbody>
-            {rows.map((r, i) => {
-              const sub = r.sub?.trim()
-              return (
-                <tr key={r.id ?? i} className={i === 0 ? 'border-t-2 border-ink' : 'border-t border-divider'}>
-                  <th scope="row" className="py-3.5 text-left font-medium">
-                    {r.label}
-                    {sub ? <span className="mt-0.5 block text-[0.8125rem] font-normal text-gray-warm">{sub}</span> : null}
-                  </th>
-                  <td
-                    className={cx(
-                      'py-3.5 pl-4 text-right align-top font-display whitespace-nowrap',
-                      r.accent && 'text-ground-accent',
-                    )}
-                  >
-                    {r.value}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-        {methodNote ? <p className="mt-3 whitespace-pre-line text-[0.8125rem] leading-[1.6] text-gray-warm">{methodNote}</p> : null}
+    <Section
+      tone={tone}
+      ground={groundJoin ? 'join' : undefined}
+      pad={groundJoin ? 'none' : 'default'}
+      className={!groundJoin ? undefined : wide ? 'pt-2 pb-section-mobile md:pb-section' : 'pt-2 pb-8'}
+    >
+      <Container className={wide ? undefined : 'md:max-w-205'}>
+        <div className="max-w-[44rem]">
+          {title ? <SubHead text={title} accent={accentPhrase} className="mt-2" /> : null}
+          <table className="mt-3.5 w-full border-collapse border-b border-divider text-left text-[1rem]">
+            {caption ? (
+              // Rule 3: a meta label (t-meta, >= 12px), not 10px tracked caps.
+              <caption className="t-meta pb-3 text-left" style={{ captionSide: 'top' }}>
+                {caption}
+              </caption>
+            ) : (
+              <caption className="sr-only">{title || 'Facts'}</caption>
+            )}
+            <tbody>
+              {rows.map((r, i) => {
+                const sub = r.sub?.trim()
+                return (
+                  <tr key={r.id ?? i} className={i === 0 ? 'border-t border-ink/25' : 'border-t border-divider'}>
+                    <th scope="row" className="py-3.5 text-left font-medium">
+                      {r.label}
+                      {sub ? <span className="mt-0.5 block text-[0.8125rem] font-normal text-gray-warm">{sub}</span> : null}
+                    </th>
+                    <td
+                      className={cx(
+                        'py-3.5 pl-4 text-right align-top font-display whitespace-nowrap',
+                        r.accent && 'text-ground-accent',
+                      )}
+                    >
+                      {r.value}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          {methodNote ? <p className="t-meta mt-3 whitespace-pre-line">{methodNote}</p> : null}
+        </div>
       </Container>
     </Section>
+  )
+}
+
+/** Rule 1 sub-head: t-sub h3, the accent phrase (if any) in wine, letter-case as entered. */
+function SubHead({ text, accent, className }: { text: string; accent?: string | null; className?: string }) {
+  const parts = splitAccentPhrase(text, accent)
+  return (
+    <h3 className={cx('t-sub m-0', className)}>
+      {parts ? (
+        <>
+          {parts[0]}
+          <span className="text-ground-accent">{parts[1]}</span>
+          {parts[2]}
+        </>
+      ) : (
+        text
+      )}
+    </h3>
   )
 }
 

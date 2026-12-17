@@ -43,7 +43,7 @@ export function FormCardHero({
   const eyebrowText = [eyebrow?.trim(), ratingText].filter(Boolean).join(' · ')
 
   return (
-    <Section tone="light" pad="none" className="relative overflow-hidden">
+    <Section tone="light" pad="none" ground="fixed" className="relative overflow-hidden">
       <DotMatrix fade="corner" />
       {geometry !== false ? (
         // Below lg the copy runs the full column width, so the shape is confined to the top padding band
@@ -92,10 +92,11 @@ export function FormCardHero({
             className="mt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-78"
           />
           {figures.length ? (
-            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-4 border-t-2 border-ink pt-4 md:gap-x-12 md:gap-y-6 md:pt-5 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:self-start">
+            // Rules 3 and 4: the figure labels are t-meta (not tracked caps) over one hairline, not a 2px ink rule.
+            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-4 border-t border-divider pt-4 md:gap-x-12 md:gap-y-6 md:pt-5 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:self-start">
               {figures.map((fig, i) => (
                 <div key={fig.id ?? i}>
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-gray-warm">{fig.label}</dt>
+                  <dt className="t-meta">{fig.label}</dt>
                   <dd className="mt-1 font-display text-base uppercase md:mt-1.5 md:text-lg">{fig.value}</dd>
                 </div>
               ))}

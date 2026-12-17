@@ -5,6 +5,7 @@ import React, { useId } from 'react'
 import { AccentHeadline, Container, ButtonLink, Section } from '@/components/ui'
 import type { BlockData } from '@/blocks/types'
 import { CMSForm } from '@/components/forms'
+import { cx } from '@/lib/cx'
 import { docPath } from '@/lib/docPath'
 import { getRequestPath } from '@/lib/requestPath'
 import type { Form, SiteSetting } from '@/payload-types'
@@ -12,7 +13,14 @@ import type { Form, SiteSetting } from '@/payload-types'
 import { NewsletterCrossSell } from './CrossSell'
 import { bandFormClassNames } from './formClassNames'
 
-export type NewsletterBandData = BlockData<'newsletterBand'>
+export type NewsletterBandData = BlockData<'newsletterBand'> & {
+  /**
+   * Not a field. `reading`: sit on the 820px reading column (left edge of a form or long-form block above it)
+   * instead of the 1152px container (G1 / one content edge). RenderBlocks sets it after a narrow-column block;
+   * CaseStudyView sets it under the study.
+   */
+  column?: 'container' | 'reading'
+}
 
 type Loaded = {
   form: number | Form | null
@@ -75,6 +83,7 @@ async function NewsletterBandBand({
   buttonLabel,
   tone,
   spacing,
+  column,
 }: NewsletterBandData) {
   const { form, defaults, newsletterHref } = await load()
   const sourcePath = form ? await getRequestPath() : undefined
@@ -96,6 +105,7 @@ async function NewsletterBandBand({
       label={label}
       tone={tone}
       spacing={spacing}
+      column={column}
       form={form}
       newsletterHref={newsletterHref}
       sourcePath={sourcePath}
@@ -111,6 +121,7 @@ function Band({
   label,
   tone,
   spacing,
+  column,
   form,
   newsletterHref,
   sourcePath,
@@ -121,6 +132,7 @@ function Band({
   label: string
   tone: NewsletterBandData['tone']
   spacing: NewsletterBandData['spacing']
+  column?: NewsletterBandData['column']
   form: Loaded['form']
   newsletterHref: string | null
   sourcePath?: string
@@ -131,10 +143,11 @@ function Band({
 
   return (
     <Section aria-labelledby={title ? headingId : undefined} tone={light ? 'light' : 'grey'} pad="none" divider={light ? 'bottom' : 'none'} className={pad}>
-      <Container className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-8">
+      <Container className={cx('flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-8', column === 'reading' && 'md:max-w-205')}>
         <div>
-          {title ? <AccentHeadline id={headingId} text={title} accent={accent} level={3} /> : null}
-          {quiet ? <p className="mt-2 text-small text-gray-warm">{quiet}</p> : null}
+          {/* Rule 2 / top-6 #2: the one section-h2 size (28/48), accent in wine, like every SectionHead. */}
+          {title ? <AccentHeadline id={headingId} text={title} accent={accent} level="section" accentColor="ground" className="max-w-[22ch]" /> : null}
+          {quiet ? <p className="mt-3 text-body-mobile text-ink/75 md:mt-4">{quiet}</p> : null}
         </div>
         {form ? (
           <CMSForm

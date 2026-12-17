@@ -6,7 +6,7 @@ import type { BlockData } from '@/blocks/types'
 
 import { CMSForm, PersonalConfirmation, type PayloadFormClassNames, type PayloadFormProps } from '@/components/forms'
 import { RichText, type RichTextData } from '@/components/RichText'
-import { AccentHeadline, Eyebrow, Section } from '@/components/ui'
+import { HEAD_GAP, Section, SectionHead } from '@/components/ui'
 import { splitAccentPhrase } from '@/lib/accentPhrase'
 import { cx } from '@/lib/cx'
 
@@ -54,11 +54,14 @@ function Icon({ name, className }: { name: keyof typeof ICON_PATHS; className?: 
 const standardForm: PayloadFormClassNames = {
   fields: 'flex flex-wrap gap-x-4 gap-y-5',
   submit: 'w-full md:w-auto md:self-start',
+  // G3: Turnstile is interaction-only (zero height unless Cloudflare asks for a click); the negative margin
+  // cancels the form's gap-6 until a challenge shows, so no dead band sits above the button.
+  turnstile: 'w-full not-data-challenge:-mt-6',
 }
 
 /*
- * Stepped phone build (Contact.dc.html, `isMobile`, "Contact form"): a 2px ink
- * card on the grey ground, min 520px tall, with the progress block on top, the
+ * Stepped phone build (Contact.dc.html, `isMobile`, "Contact form"): a hairline
+ * card (G3/rule 4: no 2px ink box) on the grey ground, min 520px tall, with the progress block on top, the
  * step in the middle and the nav bar pinned to the bottom behind a 2px rule.
  * Slots shared with the stacked layout (form, fields, field-level, submit,
  * turnstile, status, success) are scoped with `max-md:` so the stacked
@@ -69,7 +72,7 @@ const standardForm: PayloadFormClassNames = {
 /* Class strings are spelled out in full: Tailwind only generates what it can read as literals. */
 const steppedCard = cx(
   'flex flex-col gap-6',
-  'max-md:relative max-md:isolate max-md:min-h-[520px] max-md:gap-0 max-md:overflow-hidden max-md:border-2 max-md:border-ink max-md:bg-cream',
+  'max-md:relative max-md:isolate max-md:min-h-[520px] max-md:gap-0 max-md:overflow-hidden max-md:border max-md:border-divider max-md:bg-cream',
   // Dotted ground: step 1 only (the design's step 2 dots are cream on cream, invisible).
   'max-md:before:absolute max-md:before:inset-0 max-md:before:-z-10 max-md:before:hidden',
   'max-md:before:[background-image:radial-gradient(rgba(17,17,17,.22)_1.2px,transparent_1.2px)] max-md:before:[background-size:22px_22px]',
@@ -89,13 +92,13 @@ const steppedControl = cx(
   'max-md:[&:not(textarea)]:px-0.5 max-md:[&:not(textarea)]:py-2 max-md:[&:not(textarea)]:text-2xl',
 )
 
-/** Nav bar: 64px Back (right rule) + the flex-1 ink Next/Send, display type 1.1rem. */
+/** Nav bar: 64px Back (right hairline) + the flex-1 ink Next/Send, display type 1.1rem, sentence case (decision §0a). */
 const steppedNav = cx(
-  'mt-auto flex border-t-2 border-ink',
-  '[&>button:first-child]:min-h-16 [&>button:first-child]:w-16 [&>button:first-child]:border-0 [&>button:first-child]:border-r-2 [&>button:first-child]:border-ink',
+  'mt-auto flex border-t border-divider',
+  '[&>button:first-child]:min-h-16 [&>button:first-child]:w-16 [&>button:first-child]:border-0 [&>button:first-child]:border-r [&>button:first-child]:border-divider',
   '[&>button:first-child]:bg-cream [&>button:first-child:disabled]:bg-gray-light [&>button:first-child:disabled]:text-gray-warm [&>button:first-child:disabled]:opacity-100',
   '[&>button:last-child]:min-h-16 [&>button:last-child]:gap-2.5 [&>button:last-child]:border-0 [&>button:last-child]:py-4.5 [&>button:last-child]:font-display',
-  '[&>button:last-child]:text-[1.1rem] [&>button:last-child]:font-normal [&>button:last-child]:uppercase [&>button:last-child]:tracking-[0.04em]',
+  '[&>button:last-child]:text-[1.1rem] [&>button:last-child]:font-normal [&>button:last-child]:tracking-[0.04em]',
 )
 
 const steppedForm: PayloadFormClassNames = {
@@ -106,21 +109,22 @@ const steppedForm: PayloadFormClassNames = {
     'flex flex-wrap gap-x-4 gap-y-5 max-md:px-6 max-md:pt-6.5 max-md:pb-5.5',
     'max-md:flex-1 max-md:flex-col max-md:flex-nowrap max-md:[&>div]:w-full max-md:[&>div:has(textarea)]:flex-1',
   ),
-  progressLabel: 'font-mono text-[11px] uppercase tracking-[0.14em] text-gray-warm',
+  progressLabel: 't-meta',
   control: steppedControl,
-  option: 'font-display! text-[1.05rem] font-normal! uppercase',
+  // Option rows keep FieldControl's body-face bold label (rule 1: no display caps on a tile label).
   progress: 'flex flex-col gap-4 px-6 pt-6.5',
   step: 'flex flex-1 flex-col',
   stepHeader: 'flex flex-col gap-3 px-6 pt-5.5',
   stepNav: steppedNav,
   submit: 'w-full max-md:flex-1 md:w-auto md:self-start',
-  turnstile: 'min-h-[65px] w-full max-md:px-6 max-md:pb-4',
+  turnstile: 'w-full max-md:px-6 max-md:data-challenge:pb-4 md:not-data-challenge:-mt-6',
   status: 'max-md:px-6 max-md:pb-3',
-  // Dark confirmation panel, cream dots, mark bleeding off the bottom-left.
+  // Confirmation panel. G6: ink is for CTA bands only, so it is the step card's own hairline card on the
+  // page ground (ink dots, as step 1), with the wine mark kept bleeding off the bottom-left.
   success: cx(
-    'max-md:relative max-md:isolate max-md:flex max-md:min-h-[520px] max-md:flex-col max-md:overflow-hidden max-md:bg-ink max-md:text-cream!',
+    'max-md:relative max-md:isolate max-md:flex max-md:min-h-[520px] max-md:flex-col max-md:overflow-hidden max-md:border max-md:border-divider max-md:bg-cream max-md:text-ink!',
     'max-md:before:absolute max-md:before:inset-0 max-md:before:-z-10 max-md:before:content-[\'\']',
-    'max-md:before:[background-image:radial-gradient(rgba(250,247,242,.18)_1.2px,transparent_1.2px)] max-md:before:[background-size:22px_22px]',
+    'max-md:before:[background-image:radial-gradient(rgba(17,17,17,.22)_1.2px,transparent_1.2px)] max-md:before:[background-size:22px_22px]',
     'max-md:before:[mask-image:linear-gradient(215deg,#000_15%,transparent_65%)]',
     'max-md:after:absolute max-md:after:-bottom-[50px] max-md:after:-left-[70px] max-md:after:-z-10 max-md:after:size-40 max-md:after:bg-ground-accent max-md:after:opacity-90 max-md:after:content-[\'\']',
     'max-md:after:[mask-image:url(/logo-duha.png)] max-md:after:[mask-size:contain] max-md:after:[mask-repeat:no-repeat]',
@@ -137,8 +141,8 @@ const reminderForm: PayloadFormClassNames = {
   fields: 'flex flex-wrap gap-x-4 gap-y-4 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-5',
   field: 'md:w-full',
   fieldWide: 'md:col-span-2',
-  label: 'text-gray-warm',
   submit: 'w-full md:w-auto md:self-start',
+  turnstile: 'w-full not-data-challenge:-mt-6',
 }
 
 /** The block's own container: the design's 820px reading column (no token). */
@@ -237,7 +241,7 @@ function steppedProps({ mobileLayout, steps, stepped }: FormEmbedData): SteppedP
 
 /**
  * Stepped phone confirmation (Contact.dc.html mobile step 5): the form's own
- * success message (editable on the form) on the dark panel, with the check mark
+ * success message (editable on the form) on the hairline card, with the check mark
  * above and the "Send another" bar below. Phone-only decoration: from md the
  * wrapper adds nothing but the message, same as the stacked layout always had.
  * Undefined (use CMSForm's own handling) for redirect-type forms.
@@ -276,7 +280,7 @@ async function steppedConfirmation(
             'max-md:[&_h1]:font-normal max-md:[&_h2]:font-normal max-md:[&_h3]:font-normal max-md:[&_h4]:font-normal',
             'max-md:[&_h1]:uppercase max-md:[&_h2]:uppercase max-md:[&_h3]:uppercase max-md:[&_h4]:uppercase',
             'max-md:[&_h1]:mb-4 max-md:[&_h2]:mb-4 max-md:[&_h3]:mb-4 max-md:[&_h4]:mb-4',
-            'max-md:[&_p]:leading-[1.6] max-md:[&_p]:text-cream/80',
+            'max-md:[&_p]:leading-[1.6] max-md:[&_p]:text-ink/75',
           )}
         >
           <Icon name="checkCircle" className="mb-5 size-11 text-ground-accent md:hidden" />
@@ -284,7 +288,7 @@ async function steppedConfirmation(
         </div>
         <SendAnother
           label={sendAnotherLabel?.trim() || 'Send another'}
-          className="inline-flex min-h-16 w-full cursor-pointer items-center justify-center gap-2.5 border-t-2 border-cream/25 py-4 font-display text-base font-normal uppercase tracking-[0.04em] md:hidden"
+          className="inline-flex min-h-16 w-full cursor-pointer items-center justify-center gap-2.5 border-t border-divider py-4 font-display text-base font-normal tracking-[0.04em] md:hidden"
         />
       </>
     )
@@ -295,7 +299,7 @@ async function steppedConfirmation(
 }
 
 async function Standard(props: FormEmbedData) {
-  const { form, eyebrow, eyebrowTick, heading, accentPhrase, body, submitLabel, ground } = props
+  const { form, eyebrow, heading, accentPhrase, body, submitLabel, ground } = props
   const grey = ground === 'grey'
   const title = heading?.trim()
   const lead = body?.trim()
@@ -304,23 +308,11 @@ async function Standard(props: FormEmbedData) {
   const confirmation = stepped ? await steppedConfirmation(form, props.stepped?.sendAnotherLabel, props.stepped?.confirmationHeading) : undefined
 
   return (
-    <Section
-      tone={grey ? 'grey' : 'light'}
-      pad="none"
-      // p9: 96px desktop (mobile build 56px); p12: 64px desktop, 48px mobile build.
-      className={grey ? 'py-12 md:py-section-tight' : 'py-section-mobile md:py-section'}
-    >
+    // Rule 8: one rhythm (Section default 56/96) on either ground. Rule 2: the shared section header.
+    <Section tone={grey ? 'grey' : 'light'}>
       <div className={COLUMN}>
-        {eyebrow?.trim() ? (
-          <Eyebrow muted tick={eyebrowTick === true}>
-            {eyebrow}
-          </Eyebrow>
-        ) : null}
-        {title ? (
-          <AccentHeadline text={title} accent={accentPhrase} level={2} as="h2" className={eyebrow?.trim() ? 'mt-4' : undefined} />
-        ) : null}
-        {lead ? <p className="mt-4 max-w-[48ch] whitespace-pre-line text-body-mobile md:text-body">{lead}</p> : null}
-        <div className={hasHeader ? 'mt-8' : undefined}>
+        {hasHeader ? <SectionHead eyebrow={eyebrow} heading={title} accent={accentPhrase} lede={lead} /> : null}
+        <div className={hasHeader ? HEAD_GAP : undefined}>
           <CMSForm
             form={form}
             submitLabel={submitLabel?.trim() || undefined}
@@ -328,6 +320,7 @@ async function Standard(props: FormEmbedData) {
             submitVariant="dark"
             submitSize="md"
             classNames={stepped ? steppedForm : standardForm}
+            turnstileAppearance="interaction-only"
             confirmation={confirmation}
             // No section h2 above the form → the form's own headings are the first level under the h1.
             confirmationHeadingTag={title ? 'h3' : 'h2'}
@@ -340,10 +333,10 @@ async function Standard(props: FormEmbedData) {
 }
 
 /**
- * `reminder` (Thank You.dc.html §Homework reminder). Desktop: grey band, card
- * with heading + line, form in a two-column grid. Phone build: white ground,
- * the card gains the alert bar and the reasons list (both phone-only, as
- * designed). With `?homework=done` the card is replaced by the success line.
+ * `reminder` (Thank You.dc.html §Homework reminder). White band at every width,
+ * no card (composition pass G3): section header, then the form (two-column grid
+ * from md). Phones add the alert line and the reasons list (both phone-only, as
+ * designed). With `?homework=done` the form is replaced by the success line.
  */
 function Reminder({ form, alertLabel, heading, accentPhrase, body, reasons, submitLabel, doneHeading, doneBody }: FormEmbedData) {
   const title = heading?.trim()
@@ -362,53 +355,45 @@ function Reminder({ form, alertLabel, heading, accentPhrase, body, reasons, subm
   ) : null
 
   const pending = (
-    <div className="flex flex-col border-2 border-ink bg-cream shadow-card">
+    // G3 / rule 4: no wrapper box or shadow; the grey section ground frames the form. Order as before:
+    // alert (phones) → heading + line → reasons (phones) → form.
+    <div className="flex flex-col">
       {alertLabel?.trim() ? (
-        <p className="flex items-center gap-2 border-b-2 border-ink px-4 py-2.25 text-[12px] font-bold uppercase tracking-eyebrow md:hidden">
-          <Icon name="warning" className="size-4 text-ground-accent" />
+        <p className="t-meta mb-4 flex items-center gap-2 text-ground-accent! md:hidden">
+          <Icon name="warning" className="size-4" />
           {alertLabel}
         </p>
       ) : null}
-      <div className="flex flex-col gap-4.5 px-5 py-6 md:gap-0 md:p-0">
-        {title || lead ? (
-          <div className="md:px-8 md:pt-8">
-            {title ? <AccentHeadline text={title} accent={accentPhrase} level={3} as="h2" /> : null}
-            {lead ? <p className={cx('whitespace-pre-line text-body-mobile md:max-w-[48ch]', title && 'mt-2')}>{lead}</p> : null}
-          </div>
-        ) : null}
-        {items.length > 0 ? (
-          <ul className="flex flex-col gap-3 border-t border-divider pt-4 md:hidden">
-            {items.map((r, i) => (
-              <li key={r.id ?? i} className="flex items-start gap-2.5 text-[15px] leading-normal">
-                <Icon name={r.icon in ICON_PATHS ? r.icon : 'check'} className="mt-0.75 size-3.75 text-accent-primary" />
-                {r.text}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <div
-          className={cx(
-            'md:px-8 md:pt-7 md:pb-8',
-            (title || lead || items.length > 0) && 'border-t border-divider pt-4.5 md:border-t-0',
-          )}
-        >
-          <CMSForm
-            form={form}
-            submitLabel={submitLabel?.trim() || undefined}
-            tone="light"
-            submitVariant="dark"
-            submitSize="md"
-            classNames={reminderForm}
-            confirmation={doneText ? <p className="text-body-mobile">{doneText}</p> : undefined}
-          />
-        </div>
+      {title || lead ? <SectionHead heading={title} accent={accentPhrase} lede={lead} /> : null}
+      {items.length > 0 ? (
+        <ul className={cx('flex flex-col gap-3 border-t border-divider pt-4 md:hidden', (title || lead) && 'mt-6')}>
+          {items.map((r, i) => (
+            <li key={r.id ?? i} className="flex items-start gap-2.5 text-[15px] leading-normal">
+              <Icon name={r.icon in ICON_PATHS ? r.icon : 'check'} className="mt-0.75 size-3.75 text-accent-primary" />
+              {r.text}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className={cx((title || lead) && 'mt-8 md:mt-10', items.length > 0 && 'max-md:mt-6')}>
+        <CMSForm
+          form={form}
+          submitLabel={submitLabel?.trim() || undefined}
+          tone="light"
+          submitVariant="dark"
+          submitSize="md"
+          classNames={reminderForm}
+          turnstileAppearance="interaction-only"
+          confirmation={doneText ? <p className="text-body-mobile">{doneText}</p> : undefined}
+        />
       </div>
     </div>
   )
 
   return (
-    // Desktop band grey/64px; the phone build sits on white with 48px.
-    <Section tone="light" pad="none" className="py-12 md:bg-gray-light md:py-section-tight">
+    // One ground at every width. White with a hairline seam under the (white) hero, so the grey newsletter band
+    // that follows on Thank You alternates (rule 5); the old grey desktop band stacked grey on grey with no seam.
+    <Section tone="light" divider="top">
       <div className={COLUMN}>
         <ReminderSwitch pending={pending} done={done ?? pending} />
       </div>

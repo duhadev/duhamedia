@@ -4,8 +4,9 @@ import type { BlockData } from '@/blocks/types'
 import { ButtonLink, CMSLink, Container, buttonClasses, resolveLinkHref, Section } from '@/components/ui'
 
 const STRIP =
-  'mx-auto flex w-full max-w-site items-center justify-between gap-4 px-container-mobile py-4.5 md:gap-8 md:px-container md:py-6'
-const TEXT = 'font-display text-[1rem] font-normal uppercase leading-[1.15] md:text-[1.5rem]'
+  'mx-auto flex w-full max-w-site items-center justify-between gap-4 px-container-mobile py-5 md:gap-8 md:px-container md:py-7'
+// Composition pass: a statement in the body face (bold, lightly tracked), so it never competes with the section h2s around it.
+const TEXT = 'text-[0.875rem] font-bold leading-[1.35] tracking-[0.04em] md:text-[1.0625rem]'
 
 /**
  * MiniCTAStrip, `band` variant (Homepage.dc.html "Mini CTA", desktop + mobile).

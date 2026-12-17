@@ -45,7 +45,7 @@ export function ServiceHero({
           </Container>
         </div>
       ) : null}
-      <Section tone="dark" pad="none" className="border-t border-cream/20">
+      <Section tone="dark" pad="none" ground="lead" className="border-t border-cream/20">
         <Container className={cx('lg:pt-14 lg:pb-13', hasAside && 'lg:grid lg:grid-cols-[1fr_300px] lg:items-end lg:gap-14')}>
           <div className={cx('pt-8', hasAside ? 'pb-5' : 'pb-8', 'lg:py-0')}>
             {/* hero eyebrow style (grey caps), led by the 28px logo disc (cream on ink), in light grey for the ink ground */}
@@ -99,7 +99,8 @@ export function ServiceHero({
                           variant={i === 0 ? 'primary' : 'ghost-light'}
                           size="md"
                           className={cx(
-                            'min-h-13 w-full uppercase tracking-[0.04em] lg:min-h-12',
+                            // Sentence case like every other button (decision 2026-12-16): case only, style unchanged.
+                            'min-h-13 w-full lg:min-h-12',
                             i === 0 && '!border-ground-accent !bg-ground-accent !text-cream focus-visible:outline-cream',
                           )}
                         />

@@ -115,14 +115,15 @@ export function BookingFlow({
                 key={i}
                 aria-current={now ? 'step' : undefined}
                 className={cx(
-                  'flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] md:text-xs',
-                  now ? 'text-ink' : 'text-gray-warm',
+                  // Rule 3: step names are meta (sentence case as entered), not a second tracked-caps label.
+                  'flex items-center gap-2 font-body text-[0.8125rem] font-semibold md:text-[0.875rem]',
+                  now ? 'text-ink' : 'text-[#5F5A53]',
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cx(
-                    'inline-flex size-6 items-center justify-center border-2 text-[11px] leading-none',
+                    'inline-flex size-6 items-center justify-center border text-[11px] leading-none',
                     now ? 'border-ink bg-ink text-cream' : done ? 'border-ink text-ink' : 'border-divider',
                   )}
                 >

@@ -3,7 +3,7 @@ import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
 import { RichText, type RichTextData } from '@/components/RichText'
-import { AccentHeadline, ButtonLink, Eyebrow, Media, resolveLinkHref, Section } from '@/components/ui'
+import { ButtonLink, HEAD_GAP, Media, resolveLinkHref, Section, SectionHead, type SectionTone } from '@/components/ui'
 import { cx } from '@/lib/cx'
 import type { Media as MediaDoc } from '@/payload-types'
 
@@ -18,11 +18,13 @@ export type RichContentProps = BlockData<'richContent'>
 type UploadNode = { value?: unknown; fields?: { caption?: string | null; alt?: string | null } | null }
 type HeadingNode = { tag?: string; children: never }
 
-const H2_BASE =
-  'font-display text-[1.25rem] font-normal uppercase leading-[1.15] md:text-[1.375rem] [&:not(:first-child)]:mt-2.5 md:[&:not(:first-child)]:mt-3.5'
-// 01 / 02 / 03 above the heading (design: wine display numeral, 14px, 8px gap). Counter lives on the prose wrapper.
+// G1 (docs/design-rules.md): in-document headings are sub-heads (t-sub, body face, case as entered),
+// never Archivo caps. A section break inside the document is a larger gap above the heading.
+const H2_BASE = 't-sub [&:not(:first-child)]:mt-5 md:[&:not(:first-child)]:mt-7'
+// 01 / 02 / 03 beside the heading, on its baseline: meta weight and grey (G1: never a wine display numeral).
+// Counter lives on the prose wrapper.
 const H2_NUMBER =
-  '[counter-increment:article-section] before:mb-1.5 before:block before:font-display before:text-[0.8125rem] before:leading-[1.7] before:text-ground-accent before:content-[counter(article-section,decimal-leading-zero)] md:before:mb-2 md:before:text-[0.875rem]'
+  '[counter-increment:article-section] before:mr-3 before:t-meta before:content-[counter(article-section,decimal-leading-zero)]'
 
 /** Article link style (passed to the shared RichText link converters). */
 // Site text-link grammar (interaction system): bold, 2px rule that redraws L->R on hover. Replaces the
@@ -34,7 +36,7 @@ const LINK_CLASS = 'ix-rule font-bold no-underline'
  * layered over the shared ones in src/components/RichText.tsx (which own the
  * link rules: docPath internal links, unresolved → plain text, safe URLs).
  * - h1 in content becomes h2 (the page's only h1 is the Hero); h5/h6 become h4.
- * - Uploads render through next/image (`Media`) in the 2px ink frame, caption
+ * - Uploads render through next/image (`Media`) in a 1px hairline frame, caption
  *   below. An unpopulated upload is logged and skipped.
  */
 const makeConverters =
@@ -49,7 +51,7 @@ const makeConverters =
       }
       if (tag === 'h3') {
         return (
-          <h3 className="font-display text-[1.125rem] font-normal uppercase leading-[1.2] [&:not(:first-child)]:mt-1.5 md:text-[1.25rem]">
+          <h3 className="t-sub text-[1.125rem]! [&:not(:first-child)]:mt-1.5 md:text-[1.25rem]!">
             {children}
           </h3>
         )
@@ -57,7 +59,7 @@ const makeConverters =
       return <h4 className="text-[1.0625rem] font-bold leading-[1.4] [&:not(:first-child)]:mt-1">{children}</h4>
     },
     quote: ({ node, nodesToJSX }) => (
-      <blockquote className="border-l-4 border-ground-accent py-1 pl-4 font-display text-[1.125rem] font-normal uppercase leading-[1.3] md:my-1.5 md:pl-5 md:text-[1.25rem]">
+      <blockquote className="border-l-2 border-ground-accent py-1 pl-4 text-[1.25rem] font-medium leading-[1.45] md:my-1.5 md:pl-5 md:text-[1.375rem]">
         {nodesToJSX({ nodes: node.children })}
       </blockquote>
     ),
@@ -80,7 +82,7 @@ const makeConverters =
       const caption = n.fields?.caption?.trim()
       return (
         <figure className="md:mt-1.5">
-          <div className="border-2 border-ink bg-gray-light">
+          <div className="border border-divider bg-gray-light">
             <Media
               resource={media}
               alt={n.fields?.alt?.trim() || undefined}
@@ -101,23 +103,18 @@ const makeConverters =
  * wherever it comes from (a block field, or a case study's before / strategy /
  * results narrative). `numbered` adds 01/02/03 above each H2.
  */
-export function ArticleBody({ data, numbered = true, wide = false }: { data: ArticleBodyData; numbered?: boolean; wide?: boolean }) {
+export function ArticleBody({ data, numbered = true }: { data: ArticleBodyData; numbered?: boolean }) {
   return (
     <RichText
       data={data}
       converters={makeConverters(numbered)}
       linkClassName={LINK_CLASS}
       className={[
-        'flex flex-col gap-5 text-[1.0625rem] leading-[1.7] md:max-w-[66ch] md:gap-5.5',
+        // G1: one reading column (44rem); every node, heading or not, starts on the same left edge.
+        'flex max-w-[44rem] flex-col gap-5 text-[1.0625rem] leading-[1.7] md:gap-5.5',
         '[counter-reset:article-section]',
         '[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li+li]:mt-2 [&_li]:marker:text-ground-accent',
         '[&_strong]:font-bold',
-        // wide (About): from lg each H2 sits in a left column beside its text. Every non-H2 node
-        // takes column 2; an H2 asks for column 1, which auto-placement can only give it on a new
-        // row, so each section starts level with its title. Sections are separated by row margin.
-        wide
-          ? 'lg:grid lg:max-w-none lg:grid-cols-[minmax(0,17rem)_minmax(0,66ch)] lg:gap-x-14 lg:gap-y-5.5 lg:[&>*]:col-start-2 lg:[&>h2]:col-start-1 lg:[&>h2]:!mt-0 lg:[&>h2:not(:first-child)]:pt-10 lg:[&>h2:not(:first-child)+*]:pt-10'
-          : '',
       ].join(' ')}
     />
   )
@@ -125,7 +122,7 @@ export function ArticleBody({ data, numbered = true, wide = false }: { data: Art
 
 /**
  * The article's optional closing box (DEV-SEO / MKT-SEO Article.dc.html "Article
- * body" > "How we do it"): 2px ink frame, muted eyebrow, short text, ghost
+ * body" > "How we do it"): 1px hairline frame, meta label, short text, ghost
  * button (full width in the mobile build). Renders nothing when every part is
  * empty or the link does not resolve and there is no text.
  */
@@ -135,8 +132,9 @@ function ArticleCallout({ callout }: { callout: RichContentProps['callout'] }) {
   const hasLink = Boolean(resolveLinkHref(callout?.link) && callout?.link?.label?.trim())
   if (!eyebrow && !text && !hasLink) return null
   return (
-    <div className="mt-7 border-2 border-ink p-5 text-[1.0625rem] md:mt-8 md:max-w-[66ch] md:px-6 md:py-5.5">
-      {eyebrow ? <Eyebrow muted>{eyebrow}</Eyebrow> : null}
+    <div className="mt-7 max-w-[44rem] border border-divider p-5 text-[1.0625rem] md:mt-8 md:px-6 md:py-5.5">
+      {/* Rule 3: the section's one tracked label is its eyebrow; the callout's label is meta. */}
+      {eyebrow ? <p className="t-meta">{eyebrow}</p> : null}
       {text ? (
         <p className={eyebrow ? 'mt-2.5 whitespace-pre-line text-[0.9375rem] leading-[1.6]' : 'whitespace-pre-line text-[0.9375rem] leading-[1.6]'}>{text}</p>
       ) : null}
@@ -166,7 +164,16 @@ export function RichContentBlock(props: RichContentProps) {
  * renders when the body is empty. The optional closing box (`callout`, p13)
  * follows the prose; without one the markup is exactly the pre-S6 article.
  */
-function RichContentArticle({ eyebrow, eyebrowTick, heading, accentPhrase, numberSections, body, callout, width }: RichContentProps) {
+function RichContentArticle({
+  eyebrow,
+  heading,
+  accentPhrase,
+  numberSections,
+  body,
+  callout,
+  width,
+  ground = 'light',
+}: RichContentProps & { ground?: SectionTone }) {
   const hasBody = Array.isArray(body?.root?.children) && body.root.children.length > 0
   if (!hasBody && !heading) {
     console.warn('[RichContent] block has no text; rendering nothing')
@@ -175,21 +182,16 @@ function RichContentArticle({ eyebrow, eyebrowTick, heading, accentPhrase, numbe
   const title = heading?.trim()
   const wide = width === 'wide'
 
+  // `wide` (About) keeps the site container so the reading column's left edge is the hero's and the
+  // next sections' left edge (G1: no left-edge jumps); `narrow` keeps its centred 820px column.
+  // Rule 8: the section's default rhythm (56/96). `ground` is not a field (the data's `tone` belongs to
+  // the band variant and is ignored here): the page-level ground alternation pass may set it.
   return (
-    <Section tone="light" pad="none" className={wide ? 'pt-10 pb-14 md:pt-16 md:pb-24' : 'pt-8 pb-11 md:pt-10 md:pb-16'}>
+    <Section tone={ground}>
       <div className={cx('mx-auto w-full px-container-mobile md:px-container', wide ? 'max-w-site' : 'max-w-205')}>
-        {eyebrow || title ? (
-          <div className="mb-6 md:mb-8">
-            {eyebrow ? (
-              <Eyebrow tick={eyebrowTick !== false} className="mb-3">
-                {eyebrow}
-              </Eyebrow>
-            ) : null}
-            {title ? <AccentHeadline text={title} accent={accentPhrase} level={3} as="h2" /> : null}
-          </div>
-        ) : null}
-        {hasBody ? <ArticleBody data={body} numbered={numberSections !== false} wide={wide} /> : null}
-        <div className={wide ? 'lg:ml-[calc(17rem+3.5rem)]' : undefined}>
+        {eyebrow?.trim() || title ? <SectionHead eyebrow={eyebrow} heading={title} accent={accentPhrase} /> : null}
+        <div className={eyebrow?.trim() || title ? HEAD_GAP : undefined}>
+          {hasBody ? <ArticleBody data={body} numbered={numberSections !== false} /> : null}
           <ArticleCallout callout={callout} />
         </div>
       </div>

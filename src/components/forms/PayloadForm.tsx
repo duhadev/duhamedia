@@ -51,7 +51,9 @@ import { TurnstileWidget, type TurnstileAppearance } from './TurnstileWidget'
  * Slot classes. Layout slots REPLACE the defaults when set: `form`
  * (`flex flex-col gap-6`), `fields` (`flex flex-wrap gap-4`, also each step's
  * field area), `footer` (`flex flex-col gap-3`), `submit` (`self-start`),
- * `turnstile` (`min-h-[65px] w-full`; `w-full` with interaction-only),
+ * `turnstile` (`min-h-[65px] w-full`; `w-full` with interaction-only; the wrapper carries `data-challenge` once
+ * Cloudflare shows an interactive challenge, so a slot can collapse its gap until then, e.g.
+ * `not-data-challenge:-mt-6` in a `gap-6` form),
  * `progress`, `progressLabel` (the "Question n of m" line), `stepHeader`, `stepNav`, `step` (stepped-only, defaults below).
  * `fieldWide` is appended to a textarea / full-width field's wrapper (and to message blocks), so a grid layout can
  * span it across columns; unset by default.
@@ -197,6 +199,8 @@ export function PayloadForm({
   const [localError, setLocalError] = useState<string | null>(null)
   /** First word of the submitted `name` field (null when the form has none): lets a confirmation address the visitor. */
   const [firstName, setFirstName] = useState<string | null>(null)
+  /** Cloudflare is showing an interactive challenge (layout only: see the `turnstile` slot). */
+  const [challenge, setChallenge] = useState(false)
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined)
   const statusRef = useRef<HTMLDivElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -382,6 +386,7 @@ export function PayloadForm({
       // interaction-only: no reserved height, so the row collapses unless Cloudflare needs a click.
       <div
         hidden={stepped && current !== lastStep}
+        data-challenge={challenge ? '' : undefined}
         className={classNames.turnstile ?? (turnstileAppearance === 'interaction-only' ? 'w-full' : 'min-h-[65px] w-full')}
       >
         <TurnstileWidget
@@ -391,6 +396,7 @@ export function PayloadForm({
           theme={tone}
           appearance={turnstileAppearance}
           onTokenChange={() => setLocalError(null)}
+          onChallenge={() => setChallenge(true)}
         />
       </div>
     ) : null
@@ -476,7 +482,7 @@ export function PayloadForm({
         </div>
         <p
           aria-live="polite"
-          className={classNames.progressLabel ?? 'font-mono text-label uppercase tracking-eyebrow text-gray-warm'}
+          className={classNames.progressLabel ?? 't-meta'}
         >
           {progressText}
         </p>

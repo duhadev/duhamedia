@@ -76,22 +76,22 @@ function FeaturedCard({ post, labels }: { post: PostItem; labels: typeof DEFAULT
   const num = typeof post.issueNumber === 'number' ? `${labels.issueWord} ${pad3(post.issueNumber)}` : null
   const tag = [labels.latestLabel, num].filter(Boolean).join(' ')
   return (
-    <div className="flex flex-col gap-3 border-2 border-ink bg-cream p-5 shadow-card md:gap-3.5 md:px-9 md:py-8.5">
+    <div className="flex flex-col gap-3 border border-divider bg-cream p-5 md:gap-3.5 md:px-9 md:py-8.5">
       <div className="flex items-center justify-between gap-3 md:gap-4">
-        <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-gray-warm md:text-[11px]">{tag}</span>
+        <span className="t-meta">{tag}</span>
         {labels.newBadge ? (
-          <span className="bg-ground-accent px-2.25 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white md:px-2.5">
+          <span className="bg-ground-accent px-2.25 py-1 text-[12px] font-semibold text-white md:px-2.5">
             {labels.newBadge}
           </span>
         ) : null}
       </div>
-      <h3 className="m-0 font-display text-h3-mobile font-normal uppercase md:text-h3">{post.title}</h3>
+      <h3 className="t-sub m-0">{post.title}</h3>
       {post.dek ? <p className="m-0 whitespace-pre-line text-body-mobile md:text-body-mobile">{post.dek}</p> : null}
       {href && labels.readLabel ? (
         <Link
           href={href}
           className={cx(
-            'mt-1 flex min-h-12 items-center justify-center border-2 border-ink text-[13px] font-bold uppercase tracking-[0.06em] text-ink no-underline md:mt-1.5 md:inline-flex md:min-h-target md:self-start md:px-5',
+            'mt-1 flex min-h-12 items-center justify-center border-2 border-ink text-[15px] font-bold text-ink no-underline md:mt-1.5 md:inline-flex md:min-h-target md:self-start md:px-5',
             HOVER_BTN,
           )}
         >
@@ -102,7 +102,7 @@ function FeaturedCard({ post, labels }: { post: PostItem; labels: typeof DEFAULT
   )
 }
 
-function Row({ post, labels, first, last }: { post: PostItem; labels: typeof DEFAULT_LABELS; first: boolean; last: boolean }) {
+function Row({ post, labels, first }: { post: PostItem; labels: typeof DEFAULT_LABELS; first: boolean }) {
   const href = docPath('posts', post)
   const issue = typeof post.issueNumber === 'number' ? `${labels.issueWord} ${pad3(post.issueNumber)}` : null
   const date = formatDate(post.sentAt ?? post.publishedAt)
@@ -112,7 +112,7 @@ function Row({ post, labels, first, last }: { post: PostItem; labels: typeof DEF
   )
   const body = (
     <>
-      <span className="font-mono text-[11px] font-bold uppercase text-gray-warm">
+      <span className="t-meta">
         {issue}
         {issue && date ? ' · ' : null}
         {date ? <time dateTime={date.iso}>{date.text}</time> : null}
@@ -120,14 +120,14 @@ function Row({ post, labels, first, last }: { post: PostItem; labels: typeof DEF
       {post.issueMetric ? (
         <span className="row-span-2 self-center font-display text-[0.9375rem] text-ground-accent">{post.issueMetric}</span>
       ) : null}
-      <span className="font-display text-base leading-[1.15] uppercase md:text-[1.0625rem]">{post.title}</span>
+      <span className="text-base font-bold leading-[1.3] md:text-[1.0625rem]">{post.title}</span>
       {post.dek ? (
         <p className="col-span-full m-0 mt-0.5 line-clamp-2 whitespace-pre-line text-small text-gray-warm">{post.dek}</p>
       ) : null}
     </>
   )
   return (
-    <li className={cx(first && 'border-t-2 border-ink', last ? 'border-b-2 border-ink' : 'border-b border-divider')}>
+    <li className={cx(first && 'border-t border-divider', 'border-b border-divider')}>
       {href ? (
         <Link href={href} className={cls}>
           {body}
@@ -173,7 +173,7 @@ function PostListView(
   const eyebrow = props.eyebrow?.trim()
   const headingText = eyebrow || (props.track === 'newsletter-issue' ? 'Latest newsletter issues' : 'Latest articles')
   const headingId = `postlist-${props.id ?? reactId.replace(/:/g, '')}`
-  const archive = <CMSLink link={props.archiveLink} className={cx('mt-4.5 flex min-h-12 items-center justify-center border-2 border-ink px-4.5 text-[12px] font-bold uppercase tracking-[0.08em] text-ink no-underline md:inline-flex md:min-h-target md:self-start', HOVER_BTN)} />
+  const archive = <CMSLink link={props.archiveLink} className={cx('mt-4.5 flex min-h-12 items-center justify-center border-2 border-ink px-4.5 text-[15px] font-bold text-ink no-underline md:inline-flex md:min-h-target md:self-start', HOVER_BTN)} />
 
   return (
     <Section tone="grey" pad="default" aria-labelledby={headingId}>
@@ -184,7 +184,7 @@ function PostListView(
         {eyebrow ? (
           <>
             <span aria-hidden="true">
-              <Eyebrow tick={props.eyebrowTick !== false} muted>
+              <Eyebrow tick muted>
                 {eyebrow}
               </Eyebrow>
             </span>
@@ -192,8 +192,9 @@ function PostListView(
         ) : null}
 
         {docs.length === 0 ? (
-          <div className={cx('border-2 border-ink bg-cream p-5 shadow-card md:px-9 md:py-8.5', eyebrow && 'mt-5.5 md:mt-8')}>
-            <h3 className="m-0 font-display text-h3-mobile font-normal uppercase md:text-h3">{props.emptyHeading}</h3>
+          // G5: the empty message is a hairline panel with a sub-head title; no box, no shadow.
+          <div className={cx('border border-divider bg-cream p-5 md:px-9 md:py-8.5', eyebrow && 'mt-5.5 md:mt-8')}>
+            <h3 className="t-sub m-0">{props.emptyHeading}</h3>
             {props.emptyBody ? <p className="m-0 mt-3 max-w-[60ch] whitespace-pre-line text-body-mobile md:text-body">{props.emptyBody}</p> : null}
           </div>
         ) : (
@@ -213,16 +214,16 @@ function PostListView(
             {rest.length > 0 ? (
               <div className="flex flex-col">
                 <div className="flex items-baseline justify-between gap-3 pb-2.5">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-gray-warm">{labels.previouslyLabel}</span>
+                  <span className="t-meta">{labels.previouslyLabel}</span>
                   {previousCount > 0 ? (
-                    <span className="font-mono text-[11px] font-bold text-gray-warm">
+                    <span className="t-meta">
                       {previousCount} {previousCount === 1 ? labels.countSuffixSingular : labels.countSuffix}
                     </span>
                   ) : null}
                 </div>
                 <ul className="m-0 list-none p-0">
                   {rest.map((post, i) => (
-                    <Row key={post.id} post={post} labels={labels} first={i === 0} last={i === rest.length - 1} />
+                    <Row key={post.id} post={post} labels={labels} first={i === 0} />
                   ))}
                 </ul>
                 {archive}

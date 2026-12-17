@@ -5,7 +5,7 @@ import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
 import { StudyPreview } from '@/components/StudyPreview'
-import { AccentHeadline, ArrowText, CMSLink, Container, Eyebrow, Media, Section } from '@/components/ui'
+import { ArrowText, CMSLink, Container, HEAD_GAP, Media, Section, SectionHead } from '@/components/ui'
 import { resolveLinkHref } from '@/components/ui/CMSLink'
 import { cx } from '@/lib/cx'
 import { docPath } from '@/lib/docPath'
@@ -176,7 +176,7 @@ export async function CaseStudyCardsBlock(props: CaseStudyCardsProps) {
  * no interactivity (hover is CSS).
  */
 async function StudyCards(props: CaseStudyCardsProps) {
-  const { eyebrow, eyebrowTick, heading, accentPhrase, source, caseStudies, limit, cardLinkLabel, allLink, track } = props
+  const { eyebrow, heading, accentPhrase, source, caseStudies, limit, cardLinkLabel, allLink, track } = props
   const tone = props.tone ?? 'light'
   const studies = await loadStudies(source ?? 'featured', caseStudies, clampLimit(limit), track)
 
@@ -187,14 +187,10 @@ async function StudyCards(props: CaseStudyCardsProps) {
     return (
       <Section tone={tone} {...tightPad(props, 'default')}>
         <Container>
-          {eyebrow ? (
-            <Eyebrow tick={eyebrowTick !== false} className="mb-4.5">
-              {eyebrow}
-            </Eyebrow>
-          ) : null}
-          {heading ? <AccentHeadline text={heading} accent={accentPhrase} level="section" /> : null}
+          {/* G4: a study section opens with the one section header (rule 2), then the preview. */}
+          <SectionHead eyebrow={eyebrow} heading={heading} accent={accentPhrase} />
           {single ? (
-            <div className={heading || eyebrow ? 'pt-7 md:pt-10' : undefined}>
+            <div className={heading || eyebrow ? HEAD_GAP : undefined}>
               <StudyPreview
                 study={studies[0]}
                 size="row"
@@ -207,7 +203,7 @@ async function StudyCards(props: CaseStudyCardsProps) {
             <ul
               className={cx(
                 'm-0 grid list-none grid-cols-1 items-start gap-12 p-0 md:gap-8',
-                heading || eyebrow ? 'pt-7 md:pt-10' : undefined,
+                heading || eyebrow ? HEAD_GAP : undefined,
                 studies.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3',
               )}
             >
@@ -309,13 +305,13 @@ function LedgerList({ props, data }: { props: CaseStudyCardsProps; data: LedgerD
   const rows = data.studies.map(toLedgerRow)
   const labels: LedgerRowLabels = { kind: l?.kind?.trim() ?? '', readLabel: l?.readLabel?.trim() ?? '' }
   const headers = [l?.number, l?.client, l?.summary, l?.metric].map((h) => h?.trim() ?? '')
-  const HEAD = 'text-[10px] font-bold uppercase tracking-[0.12em] text-gray-warm'
+  const HEAD = 't-meta' // rule 3: column heads are meta
   const pageSize = clampPageSize(props.pageSize)
   return (
     <>
       {headers.some(Boolean) ? (
-        <div aria-hidden="true" className={cx('hidden items-end border-b-2 border-ink pb-2.5 lg:grid', LEDGER_COLS)}>
-          <span className="font-mono text-[10px] font-bold tracking-[0.12em] text-gray-warm">{headers[0]}</span>
+        <div aria-hidden="true" className={cx('hidden items-end border-b border-divider pb-2.5 lg:grid', LEDGER_COLS)}>
+          <span className={HEAD}>{headers[0]}</span>
           <span className={HEAD}>{headers[1]}</span>
           <span className={HEAD}>{headers[2]}</span>
           <span className={HEAD}>{headers[3]}</span>
@@ -351,7 +347,7 @@ function LedgerList({ props, data }: { props: CaseStudyCardsProps; data: LedgerD
  * island. Manual picks show every published pick (no Load More).
  */
 async function StudyLedger(props: CaseStudyCardsProps) {
-  const { eyebrow, eyebrowTick, heading, accentPhrase } = props
+  const { eyebrow, heading, accentPhrase } = props
   const tone = props.tone ?? 'light'
   const data = await loadLedger(props)
   if (data.studies.length === 0) return <Fallback {...props} />
@@ -361,12 +357,7 @@ async function StudyLedger(props: CaseStudyCardsProps) {
       <Container>
         {eyebrow || heading ? (
           <div className="pt-section-mobile pb-7 md:pt-section md:pb-9">
-            {eyebrow ? (
-              <Eyebrow tick={eyebrowTick !== false} className="mb-4.5">
-                {eyebrow}
-              </Eyebrow>
-            ) : null}
-            {heading ? <AccentHeadline text={heading} accent={accentPhrase} level="section" /> : null}
+            <SectionHead eyebrow={eyebrow} heading={heading} accent={accentPhrase} />
           </div>
         ) : null}
         <LedgerList props={props} data={data} />
@@ -388,7 +379,7 @@ async function StudyLedger(props: CaseStudyCardsProps) {
  * None = the designed fallback.
  */
 async function StudyFeature(props: CaseStudyCardsProps) {
-  const { eyebrow, eyebrowTick, heading, accentPhrase, source, caseStudies, track, cardLinkLabel } = props
+  const { eyebrow, heading, accentPhrase, source, caseStudies, track, cardLinkLabel } = props
   const tone = props.tone ?? 'light'
 
   let featured: CaseStudy | null = null
@@ -401,17 +392,11 @@ async function StudyFeature(props: CaseStudyCardsProps) {
   const rest = await loadLedger(props, featured.id)
 
   return (
-    <Section tone={tone} pad="none" className="pt-10 pb-section-mobile md:pt-14 md:pb-section">
+    // Rule 8: the default section rhythm (56/96), not a one-off top padding.
+    <Section tone={tone}>
       <Container>
         {eyebrow || heading ? (
-          <div className="pb-7 md:pb-10">
-            {eyebrow ? (
-              <Eyebrow tick={eyebrowTick !== false} className="mb-4.5">
-                {eyebrow}
-              </Eyebrow>
-            ) : null}
-            {heading ? <AccentHeadline text={heading} accent={accentPhrase} level="section" /> : null}
-          </div>
+          <SectionHead eyebrow={eyebrow} heading={heading} accent={accentPhrase} className="mb-10 md:mb-14" />
         ) : null}
         <StudyPreview
           study={featured}
@@ -513,16 +498,16 @@ async function NextStudy(props: CaseStudyCardsProps) {
       <div className="mx-auto w-full max-w-[820px] px-container-mobile md:px-container">
         <Link
           href={href}
-          className="flex min-h-target flex-col gap-1.5 border-2 border-ink px-5 py-4.5 text-ink no-underline transition-colors duration-180 ease-out hover:bg-gray-light md:flex-row md:items-center md:justify-between md:gap-8 md:px-7 md:py-6"
+          className="flex min-h-target flex-col gap-1.5 border border-divider px-5 py-4.5 text-ink no-underline transition-colors duration-180 ease-out hover:bg-gray-light md:flex-row md:items-center md:justify-between md:gap-8 md:px-7 md:py-6"
         >
           <span>
             {label ? (
-              <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-gray-warm">{label}</span>
+              <span className="t-meta block">{label}</span>
             ) : null}
             <span className={cx('block text-[0.9375rem] leading-normal', label && 'mt-1.5')}>{line}</span>
           </span>
           {readLabel ? (
-            <span className="mt-1 text-[12px] font-bold uppercase tracking-[0.08em] md:mt-0 md:whitespace-nowrap">
+            <span className="mt-1 text-small font-bold md:mt-0 md:whitespace-nowrap">
               <ArrowText text={readLabel} />
             </span>
           ) : null}
@@ -536,7 +521,7 @@ async function NextStudy(props: CaseStudyCardsProps) {
 /* Fallback states (no published study)                                       */
 /* -------------------------------------------------------------------------- */
 
-const SMALL_LABEL = 'block text-[10px] font-bold uppercase tracking-[0.12em] text-gray-warm'
+const SMALL_LABEL = 't-meta block' // rule 3: meta, not a second tracked-caps label
 
 /** Published testimonials only (SCHEMA §5.2: a non-object relation is absent; drafts are skipped). */
 const usableTestimonials = (items: CaseStudyCardsData['fallbackTestimonials']): Testimonial[] =>
@@ -581,40 +566,24 @@ function Fallback(props: CaseStudyCardsProps) {
       <Container>
         <div className={cx('grid grid-cols-1 items-start gap-6', showLedger && 'md:grid-cols-2 md:gap-16')}>
           <div>
-            {fallbackEyebrow ? (
-              <Eyebrow muted>
-                {fallbackEyebrow}
-              </Eyebrow>
-            ) : null}
-            {fallbackHeading ? (
-              <AccentHeadline
-                text={fallbackHeading}
-                accent={fallbackAccentPhrase}
-                level="section"
-                accentColor="primary"
-                className="mt-3.5 md:mt-4.5"
-              />
-            ) : null}
-            {fallbackBody ? (
-              <p className="mt-3.5 max-w-[44ch] whitespace-pre-line text-body-mobile text-gray-warm md:mt-5 md:text-body">{fallbackBody}</p>
-            ) : null}
+            <SectionHead eyebrow={fallbackEyebrow} heading={fallbackHeading} accent={fallbackAccentPhrase} lede={fallbackBody} />
             {!showLedger && note ? <p className="mt-3 text-small-mobile text-gray-warm md:text-small">{note}</p> : null}
           </div>
           {showLedger ? (
             <div>
-              <dl className="m-0 border-2 border-ink">
+              <dl className="m-0 border-t border-divider">
                 {metrics.map((row, i) => (
                   <div
                     key={row.id ?? i}
                     className={cx(
-                      'flex items-baseline justify-between gap-4 px-4.5 py-4 md:gap-6 md:px-6.5 md:py-5.5',
+                      'flex items-baseline justify-between gap-4 py-4 md:gap-6 md:py-5.5',
                       i < metrics.length - 1 && 'border-b border-divider',
                     )}
                   >
-                    <dt className="text-[0.9375rem] font-bold uppercase tracking-[0.04em]">
+                    <dt className="text-[0.9375rem] font-bold">
                       {row.label}
                       {row.sub ? (
-                        <span className="mt-1 block text-small-mobile font-medium normal-case tracking-normal text-gray-warm md:text-small">
+                        <span className="mt-1 block text-small-mobile font-medium text-gray-warm md:text-small">
                           {row.sub}
                         </span>
                       ) : null}
@@ -649,17 +618,8 @@ function TestimonialsFallback(props: CaseStudyCardsProps & { tone: Tone; quotes:
   return (
     <Section tone={tone} {...tightPad(props, 'tight')}>
       <Container>
-        {fallbackHeading ? (
-          <AccentHeadline
-            text={fallbackHeading}
-            accent={fallbackAccentPhrase}
-            level="section"
-            accentColor="primary"
-            className={fallbackBody ? 'mb-3.5 md:mb-5' : 'mb-6 md:mb-10'}
-          />
-        ) : null}
-        {fallbackBody ? (
-          <p className="mb-6 max-w-[44ch] whitespace-pre-line text-body-mobile text-gray-warm md:mb-10 md:text-body">{fallbackBody}</p>
+        {fallbackHeading || fallbackBody ? (
+          <SectionHead heading={fallbackHeading} accent={fallbackAccentPhrase} lede={fallbackBody} className="mb-10 md:mb-14" />
         ) : null}
         <div className="flex flex-col gap-3.5 md:gap-5">
           {fallbackEyebrow ? <span className={SMALL_LABEL}>{fallbackEyebrow}</span> : null}
@@ -716,14 +676,14 @@ function QuoteCard({ t }: { t: Testimonial }) {
               <Star key={i} />
             ))}
           </span>
-          {sourceLabel ? <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-gray-warm">{sourceLabel}</span> : null}
+          {sourceLabel ? <span className="t-meta">{sourceLabel}</span> : null}
         </div>
       ) : null}
       <blockquote className="m-0 text-[1.0625rem] leading-normal font-medium text-pretty whitespace-pre-line">{t.quote}</blockquote>
       {metric ? (
         <p className="mt-3 flex items-baseline gap-2">
           <span className="font-display text-h3-mobile text-ground-accent md:text-h3">{metric.value}</span>
-          {metric.label ? <span className="text-label font-bold uppercase text-gray-warm">{metric.label}</span> : null}
+          {metric.label ? <span className="t-meta">{metric.label}</span> : null}
         </p>
       ) : null}
       <figcaption className="mt-3 flex items-center gap-3 text-small-mobile font-bold">
@@ -751,24 +711,12 @@ function MetricStripFallback(props: CaseStudyCardsProps & { tone: Tone }) {
   return (
     <Section tone={tone} {...tightPad(props, 'tight')}>
       <Container>
-        {fallbackEyebrow ? <Eyebrow muted>{fallbackEyebrow}</Eyebrow> : null}
-        {fallbackHeading ? (
-          <AccentHeadline
-            text={fallbackHeading}
-            accent={fallbackAccentPhrase}
-            level="section"
-            accentColor="primary"
-            className={fallbackEyebrow ? 'mt-3.5 md:mt-4.5' : undefined}
-          />
-        ) : null}
-        {fallbackBody ? (
-          <p className="mt-3.5 max-w-[44ch] whitespace-pre-line text-body-mobile text-gray-warm md:mt-5 md:text-body">{fallbackBody}</p>
-        ) : null}
+        <SectionHead eyebrow={fallbackEyebrow} heading={fallbackHeading} accent={fallbackAccentPhrase} lede={fallbackBody} />
         <ul
           className={cx(
-            'm-0 flex list-none flex-wrap justify-center gap-8 p-6 text-center md:gap-12 md:p-8',
-            fallbackEyebrow || fallbackHeading || fallbackBody ? 'mt-7 md:mt-9' : undefined,
-            tone === 'grey' ? 'bg-cream' : 'bg-gray-light',
+            // G4: the figure row over a hairline, not a filled strip.
+            'm-0 flex list-none flex-wrap gap-x-10 gap-y-6 border-t border-divider p-0 pt-5 md:gap-x-12 md:pt-6',
+            fallbackEyebrow || fallbackHeading || fallbackBody ? HEAD_GAP : undefined,
           )}
         >
           {metrics.map((m, i) => (
@@ -781,7 +729,7 @@ function MetricStripFallback(props: CaseStudyCardsProps & { tone: Tone }) {
               >
                 {m.value}
               </span>
-              {m.label ? <span className="mt-2 block text-label uppercase tracking-eyebrow">{m.label}</span> : null}
+              {m.label ? <span className="t-meta mt-2 block">{m.label}</span> : null}
               {m.sub ? <span className="mt-1 block text-small-mobile font-medium text-gray-warm">{m.sub}</span> : null}
             </li>
           ))}
@@ -855,24 +803,12 @@ async function LogoStripFallback({ tone, ...props }: CaseStudyCardsProps & { ton
   return (
     <Section tone={tone} {...tightPad(props, 'tight')}>
       <Container>
-        {fallbackEyebrow ? <Eyebrow muted>{fallbackEyebrow}</Eyebrow> : null}
-        {fallbackHeading ? (
-          <AccentHeadline
-            text={fallbackHeading}
-            accent={fallbackAccentPhrase}
-            level="section"
-            accentColor="primary"
-            className={fallbackEyebrow ? 'mt-3.5 md:mt-4.5' : undefined}
-          />
-        ) : null}
-        {fallbackBody ? (
-          <p className="mt-3.5 max-w-[44ch] whitespace-pre-line text-body-mobile text-gray-warm md:mt-5 md:text-body">{fallbackBody}</p>
-        ) : null}
+        <SectionHead eyebrow={fallbackEyebrow} heading={fallbackHeading} accent={fallbackAccentPhrase} lede={fallbackBody} />
         <ul
           className={cx(
             'm-0 grid list-none grid-cols-2 items-start justify-items-center gap-x-4 gap-y-5 p-0 opacity-55 md:items-center md:gap-x-10 md:gap-y-6 lg:flex lg:flex-wrap lg:justify-center lg:gap-14',
             LOGO_COLS[Math.min(clients.length, 6)],
-            fallbackEyebrow || fallbackHeading || fallbackBody ? 'mt-7 md:mt-9' : undefined,
+            fallbackEyebrow || fallbackHeading || fallbackBody ? HEAD_GAP : undefined,
           )}
         >
           {clients.map((c) => (

@@ -29,7 +29,7 @@ export function VslHero({ eyebrow, heading, video, ctas, geometry }: BlockData<'
   const cta = ctas?.[0]?.link
 
   return (
-    <Section tone="light" pad="none" className="relative overflow-hidden">
+    <Section tone="light" pad="none" ground="fixed" className="relative overflow-hidden">
       <DotMatrix fade="corner" />
       {geometry !== false ? (
         // As ArticleHero: the 820px column reaches the corner below ~1150px, so until 1440 (90rem) the shape stays in

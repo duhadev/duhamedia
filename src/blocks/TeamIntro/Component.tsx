@@ -1,14 +1,16 @@
 import React from 'react'
 
-import { cx } from '@/lib/cx'
 import type { BlockData } from '@/blocks/types'
-import { AccentHeadline, ButtonLink, CMSLink, Container, Eyebrow, Media, Section } from '@/components/ui'
+import { ButtonLink, CMSLink, Container, Media, Section, SectionHead } from '@/components/ui'
 import { resolveLinkHref } from '@/components/ui/CMSLink'
 import type { Media as MediaDoc, TeamMember } from '@/payload-types'
 
 import { StoryMore } from './StoryMore'
 
-type TeamIntroData = BlockData<'teamIntro'>
+type TeamIntroData = BlockData<'teamIntro'> & {
+  /** Not a field. `reading`: sit on the 820px reading column (G1 one content edge); RenderBlocks sets it under an FAQ document. */
+  column?: 'container' | 'reading'
+}
 
 type Platform = NonNullable<TeamMember['socials']>[number]['platform']
 
@@ -98,7 +100,6 @@ export function TeamIntroBlock({
   presentation,
   moreLink,
   eyebrow,
-  eyebrowTick,
   heading,
   accentPhrase,
   body,
@@ -106,6 +107,7 @@ export function TeamIntroBlock({
   photo,
   member,
   link,
+  column,
 }: TeamIntroData) {
   if (variant === 'founder-card') {
     const person = member && typeof member === 'object' ? member : null
@@ -123,40 +125,46 @@ export function TeamIntroBlock({
     const paragraphs = section && body ? body.split(/\n[ \t]*\n/).map((p) => p.trim()).filter(Boolean) : []
     const moreLabel = section && resolveLinkHref(moreLink) ? moreLink?.label?.trim() : ''
 
-    // lg, not md, for two columns: at md a 300px card leaves the text ~45ch; at lg it is ~62ch.
-    return (
-      <Section tone="light" pad="none" divider="top" className="pt-10 pb-11 md:py-18">
-        <Container className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-16">
-          <div>
-            {eyebrow ? (
-              <Eyebrow muted tick={eyebrowTick === true} className="mb-3.5">
-                {eyebrow}
-              </Eyebrow>
-            ) : null}
-            <AccentHeadline text={heading} accent={accentPhrase} level={2} accentColor="ground" className={cx('mb-5 md:mb-4.5', section && 'text-balance!')} />
-            {section ? (
-              // Homepage section: every paragraph shown, no "Read more".
-              paragraphs.length ? (
-                <div className="flex flex-col gap-4">
+    const socialList = (compact: boolean) =>
+      socials.length ? (
+        <ul className={compact ? '-mb-2 flex flex-wrap justify-between gap-x-4 md:justify-start md:gap-x-7' : 'mt-3 -mb-2 flex flex-nowrap justify-between'}>
+          {socials.map((s, i) => (
+            <li key={s.id ?? i}>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${person.name} on ${SOCIAL[s.platform].label} (opens in a new tab)`}
+                className="inline-flex min-h-target items-center gap-1.5 text-[13px] font-bold text-ink no-underline"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-4">
+                  <path d={SOCIAL[s.platform].path} />
+                </svg>
+                {SOCIAL[s.platform].label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null
+
+    if (section) {
+      // Composition pass (2026-12-16, revised): the live homepage structure and order (text, buttons,
+      // then the founder identity: right column from lg, below the buttons on phones). The only change
+      // is that the identity is no longer a boxed card with an offset shadow: unboxed, a hairline at most.
+      return (
+        <Section tone="light">
+          <Container className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-16">
+            <div>
+              <SectionHead eyebrow={eyebrow} heading={heading} accent={accentPhrase} />
+              {paragraphs.length ? (
+                <div className="mt-5 flex max-w-[38rem] flex-col gap-4 md:mt-6">
                   {paragraphs.map((p, i) => (
                     <p key={i} className={STORY_P}>
                       {p}
                     </p>
                   ))}
                 </div>
-              ) : null
-            ) : body ? (
-              <FounderStory body={body} />
-            ) : null}
-            {/* Pull quote: RichContent's quote grammar (4px accent rule, display caps) in the
-                accent colour at the h3 size. A <p>, not <blockquote>: it is the section's own
-                line, not a quotation from a source. */}
-            {quote ? (
-              <p className="mt-7 max-w-[34ch] border-l-4 border-ground-accent py-1 pl-4 font-display text-h3-mobile font-normal whitespace-pre-line text-ground-accent uppercase md:mt-8 md:pl-5 md:text-h3">
-                {quote}
-              </p>
-            ) : null}
-            {section ? (
+              ) : null}
               <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1 md:mt-8">
                 <ButtonLink link={link} variant="dark" />
                 {moreLabel ? (
@@ -168,51 +176,78 @@ export function TeamIntroBlock({
                   </CMSLink>
                 ) : null}
               </div>
-            ) : (
-              <ButtonLink link={link} variant="wine" className="mt-7 md:mt-8" />
-            )}
+            </div>
+            {/* identity stays one group (max 380px, the live card width) below lg */}
+            <div className="mt-10 max-w-95 border-t border-divider pt-6 lg:mt-0 lg:max-w-none lg:border-t-0 lg:pt-0">
+              {portrait ? (
+                <div className="relative mb-5 hidden aspect-square overflow-hidden bg-gray-light lg:block">
+                  <Media resource={portrait} fill sizes="(min-width: 1024px) 340px, 1px" alt="" className="object-cover" />
+                </div>
+              ) : null}
+              <div className="flex items-center gap-4">
+                {portrait ? (
+                  <div className="relative size-19 flex-none overflow-hidden rounded-full md:size-20 lg:hidden">
+                    <Media resource={portrait} fill sizes="80px" alt="" className="object-cover" />
+                  </div>
+                ) : null}
+                <div className="flex flex-col gap-0.5">
+                  <span className="t-sub text-[1.125rem]!">{person.name}</span>
+                  <span className="t-meta">{person.role}</span>
+                </div>
+              </div>
+              <div className="mt-2 border-t border-divider pt-1">{socialList(false)}</div>
+            </div>
+          </Container>
+        </Section>
+      )
+    }
+
+    // `standard` (/about, /faq), composition pass G4/G9/G10 (2026-12-16): the same identity as the
+    // home section, unboxed (rule 4), in the same order (text, button, then the identity: right
+    // column from lg, below on phones). The portrait column is narrower and centred against the text
+    // so a short intro no longer leaves a tall empty left column beside a 330px photo. The member's
+    // bio is hidden when the section has its own intro (G9: it repeats the intro), never deleted.
+    const showBio = Boolean(bio) && !body?.trim()
+    return (
+      <Section tone="light" divider="top">
+        <Container className={column === 'reading' ? 'md:max-w-205 lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-center lg:gap-8' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:items-center lg:gap-16'}>
+          <div>
+            <SectionHead eyebrow={eyebrow} heading={heading} accent={accentPhrase} />
+            {body ? (
+              <div className="mt-5 max-w-[38rem] md:mt-6">
+                <FounderStory body={body} />
+              </div>
+            ) : null}
+            {/* Pull quote: RichContent's quote grammar (4px accent rule, display caps) in the
+                accent colour at the h3 size. A <p>, not <blockquote>: it is the section's own
+                line, not a quotation from a source. */}
+            {quote ? (
+              <p className="mt-7 max-w-[34ch] border-l-4 border-ground-accent py-1 pl-4 font-display text-h3-mobile font-normal whitespace-pre-line text-ground-accent uppercase md:mt-8 md:pl-5 md:text-h3">
+                {quote}
+              </p>
+            ) : null}
+            <ButtonLink link={link} variant="wine" className="mt-7 md:mt-8" />
           </div>
-          <div className="mt-9 border-2 border-ink bg-cream p-5 shadow-card md:p-6 lg:mt-0">
+          {/* identity stays one group (max 380px) below lg */}
+          <div className="mt-10 max-w-95 border-t border-divider pt-6 lg:mt-0 lg:max-w-none lg:border-t-0 lg:pt-0">
             {portrait ? (
-              <div className="relative mb-5 hidden aspect-square overflow-hidden border-2 border-ink bg-gray-light lg:block">
-                <Media resource={portrait} fill sizes="(min-width: 1024px) 330px, 1px" alt="" className="object-cover" />
+              <div className="relative mb-5 hidden aspect-square overflow-hidden bg-gray-light lg:block">
+                <Media resource={portrait} fill sizes="(min-width: 1024px) 280px, 1px" alt="" className="object-cover" />
               </div>
             ) : null}
             <div className="flex items-center gap-4">
               {portrait ? (
-                <div className="relative size-19 flex-none overflow-hidden rounded-full border-2 border-ink md:size-20 lg:hidden">
+                <div className="relative size-19 flex-none overflow-hidden rounded-full md:size-20 lg:hidden">
                   <Media resource={portrait} fill sizes="80px" alt="" className="object-cover" />
                 </div>
               ) : null}
-              <div className="flex flex-col gap-1 md:gap-0.75">
-                <span className="font-display text-[1.25rem] leading-[1.05] uppercase md:text-[1.375rem]">{person.name}</span>
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-warm">{person.role}</span>
+              <div className="flex flex-col gap-0.5">
+                <span className="t-sub text-[1.125rem]!">{person.name}</span>
+                <span className="t-meta">{person.role}</span>
               </div>
             </div>
-            {bio && !section ? <p className="mt-3.5 whitespace-pre-line text-small-mobile text-[#3A3630] md:text-small">{bio}</p> : null}
-            {socials.length ? (
-              <ul className={section ? 'mt-3 -mb-2 flex flex-nowrap justify-between' : 'mt-2 -mb-2 flex flex-wrap gap-x-4'}>
-                {socials.map((s, i) => (
-                  <li key={s.id ?? i}>
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${person.name} on ${SOCIAL[s.platform].label} (opens in a new tab)`}
-                      className={cx(
-                        'inline-flex min-h-target items-center gap-1.5 text-[13px] font-bold text-ink no-underline',
-                        !section && 'md:gap-2 md:text-sm',
-                      )}
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={cx('size-4', !section && 'md:size-4.5')}>
-                        <path d={SOCIAL[s.platform].path} />
-                      </svg>
-                      {SOCIAL[s.platform].label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            {showBio ? <p className="mt-3.5 whitespace-pre-line text-small-mobile text-[#3A3630] md:text-small">{bio}</p> : null}
+            {socials.length ? <div className="mt-2 border-t border-divider pt-1">{socialList(false)}</div> : null}
           </div>
         </Container>
       </Section>
@@ -225,17 +260,7 @@ export function TeamIntroBlock({
     <Section tone="light" pad="none" className={`pt-12 md:py-section ${hasPhoto ? '' : 'pb-12'}`}>
       <Container className={hasPhoto ? 'flex flex-col gap-7 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,300px)] md:items-center md:gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16' : ''}>
         <div>
-          {eyebrow ? (
-            <Eyebrow muted tick={eyebrowTick === true}>
-              {eyebrow}
-            </Eyebrow>
-          ) : null}
-          <AccentHeadline
-            text={heading}
-            accent={accentPhrase}
-            level="section"
-            className="mt-3.5 md:mt-4"
-          />
+          <SectionHead eyebrow={eyebrow} heading={heading} accent={accentPhrase} />
           {body ? <p className="mt-4 max-w-[52ch] whitespace-pre-line text-[1.0625rem] leading-[1.6] md:mt-5 md:text-body">{body}</p> : null}
           <IntroLink link={link} className="mt-1.5 md:mt-2" />
         </div>

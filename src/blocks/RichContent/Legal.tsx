@@ -29,8 +29,9 @@ const LINK_CLASS = 'ix-rule font-bold no-underline'
  * Anchored H2s clear the sticky chrome: mobile header 60 + section nav 45 (+16);
  * md header 72 + nav 45 (+16); lg header 72 + 32 (the sidebar's top offset).
  */
+// G1: legal section headings are in-document sub-heads (t-sub, body face, case as entered), not Archivo caps.
 const H2_CLASS =
-  'scroll-mt-30 font-display text-[1.125rem] font-normal uppercase md:scroll-mt-34 lg:scroll-mt-26 lg:text-[1.25rem] [&:not(:first-child)]:mt-8 lg:[&:not(:first-child)]:mt-10'
+  't-sub scroll-mt-30 md:scroll-mt-34 lg:scroll-mt-26 [&:not(:first-child)]:mt-9 lg:[&:not(:first-child)]:mt-11'
 
 const makeConverters =
   (ids: Map<object, string>): JSXConvertersFunction =>
@@ -46,7 +47,7 @@ const makeConverters =
         )
       }
       if (tag === 'h3') {
-        return <h3 className="font-display text-[1rem] font-normal uppercase lg:text-[1.0625rem]">{children}</h3>
+        return <h3 className="t-sub text-[1.125rem]! lg:text-[1.25rem]!">{children}</h3>
       }
       return <h4 className="font-bold">{children}</h4>
     },
@@ -80,7 +81,8 @@ function SectionRail({ anchors, label }: { anchors: LegalAnchor[]; label: string
       aria-label={label}
       className="sticky top-header-mobile z-10 mt-6 border-b border-divider bg-cream md:top-header lg:hidden"
     >
-      <ul className="flex gap-1 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* G1: the first link starts on the document's left edge (no 2px jump against the title and text). */}
+      <ul className="flex gap-1 overflow-x-auto px-container-mobile md:px-container [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>li:first-child>a]:pl-0">
         {anchors.map((a) => (
           <li key={a.id} className="shrink-0">
             <a
@@ -96,17 +98,15 @@ function SectionRail({ anchors, label }: { anchors: LegalAnchor[]; label: string
   )
 }
 
-/** Desktop build (Legal.dc.html "Legal document" nav): sticky "On this page" sidebar, 2px ink rule; from lg. */
+/** Desktop build (Legal.dc.html "Legal document" nav): sticky "On this page" sidebar, 1px hairline rule (rule 4); from lg. */
 function SectionSidebar({ anchors, label }: { anchors: LegalAnchor[]; label: string }) {
   return (
     <nav
       aria-label={label}
-      className="sticky top-26 hidden flex-col gap-0.5 border-l-2 border-ink lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex"
+      className="sticky top-26 hidden flex-col gap-0.5 border-l border-divider lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex"
     >
-      <p
-        aria-hidden="true"
-        className="pt-2 pb-3 pl-5 text-[0.8125rem] font-bold uppercase tracking-eyebrow text-gray-warm"
-      >
+      {/* Rule 3: the page's one tracked label is the eyebrow; the sidebar label is meta. */}
+      <p aria-hidden="true" className="t-meta pt-2 pb-3 pl-5">
         {label}
       </p>
       <ul className="flex flex-col gap-0.5">
@@ -160,8 +160,13 @@ export function RichContentLegal({ eyebrow, heading, lastUpdated, lastUpdatedLab
           hasNav && 'lg:grid lg:grid-cols-[240px_1fr] lg:items-start lg:gap-x-16',
         )}
       >
-        <header className={cx('max-w-170 px-container-mobile md:px-container lg:px-0', hasNav && 'lg:col-start-2 lg:row-start-1')}>
-          {eyebrow?.trim() ? <Eyebrow muted>{eyebrow}</Eyebrow> : null}
+        <header className={cx('max-w-[44rem] px-container-mobile md:px-container lg:px-0', hasNav && 'lg:col-start-2 lg:row-start-1')}>
+          {/* G10: the eyebrow carries the wine tick and the one muted grey. */}
+          {eyebrow?.trim() ? (
+            <Eyebrow tick muted>
+              {eyebrow}
+            </Eyebrow>
+          ) : null}
           {title ? (
             <h1
               className={cx(
@@ -173,7 +178,7 @@ export function RichContentLegal({ eyebrow, heading, lastUpdated, lastUpdatedLab
             </h1>
           ) : null}
           {date ? (
-            <p className="mt-2.5 text-small text-gray-warm lg:mt-3">
+            <p className="t-meta mt-2.5 lg:mt-3">
               {dateLabel ? `${dateLabel}: ` : null}
               <time dateTime={date.iso}>{date.text}</time>
             </p>
@@ -186,7 +191,7 @@ export function RichContentLegal({ eyebrow, heading, lastUpdated, lastUpdatedLab
         {hasBody ? (
           <div
             className={cx(
-              'max-w-170 px-container-mobile pt-9 md:px-container lg:px-0 lg:pt-12',
+              'max-w-[44rem] px-container-mobile pt-9 md:px-container lg:px-0 lg:pt-12',
               hasNav && 'lg:col-start-2 lg:row-start-2',
             )}
           >

@@ -1,7 +1,7 @@
 import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
-import { AccentHeadline, ArrowText, ButtonLink, CMSLink, Container, Eyebrow, Section } from '@/components/ui'
+import { AccentHeadline, ArrowText, ButtonLink, CMSLink, Container, Eyebrow, HEAD_GAP, Section, SectionHead } from '@/components/ui'
 import { splitAccentPhrase } from '@/lib/accentPhrase'
 import { resolveLinkHref } from '@/components/ui/CMSLink'
 
@@ -44,19 +44,12 @@ function Equal(props: Props) {
   const lede = intro?.trim()
 
   return (
-    <Section tone="light" pad="none" className="py-14 md:py-24">
+    <Section tone="light">
       <Container>
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-          <div className="flex flex-col gap-4 md:gap-4">
-            {eyebrow ? <Eyebrow tick={eyebrowTick === true} muted>{eyebrow}</Eyebrow> : null}
-            <AccentHeadline text={heading} accent={accentPhrase} level={2} accentColor="ground" />
-          </div>
-          {lede ? <p className="max-w-[40ch] text-body-mobile leading-[1.6] whitespace-pre-line text-ink/80 md:text-body">{lede}</p> : null}
-        </div>
+        <SectionHead eyebrow={eyebrow} tick={eyebrowTick === true} heading={heading} accent={accentPhrase} lede={lede} />
         {rows.length ? (
-          <div className="mt-8 grid gap-y-4 border-ink md:mt-12 lg:grid-cols-2 lg:border-t-2">
+          <div className={`${HEAD_GAP} grid gap-y-12 lg:grid-cols-2 lg:border-t lg:border-divider`}>
             {rows.map((p, i) => {
-              const wine = p.accentTitle === true
               const linkText = resolveLinkHref(p.link) ? p.link?.label?.trim() : ''
               const note = p.pricingNote?.trim()
               const stats = (p.stats ?? []).filter((s) => s?.value?.trim() && s?.label?.trim()).slice(0, 3)
@@ -65,16 +58,16 @@ function Equal(props: Props) {
               return (
                 <article
                   key={p.id ?? i}
-                  className={`flex min-w-0 flex-col gap-4.5 border-t-2 border-ink pt-6 lg:gap-6 lg:border-t-0 lg:pt-8 ${
+                  className={`flex min-w-0 flex-col gap-4.5 border-t border-divider pt-6 lg:gap-5 lg:border-t-0 lg:pt-8 ${
                     i === 0 ? 'lg:border-r lg:border-divider lg:pr-12' : 'lg:pl-12'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       {p.label ? (
-                        <p className="mb-2 text-[0.6875rem] leading-normal font-bold tracking-eyebrow text-gray-warm uppercase lg:mb-2.5">{p.label}</p>
+                        <p className="t-meta mb-1.5">{p.label}</p>
                       ) : null}
-                      <h3 className="font-display text-[1.5rem] leading-[1.1] font-normal uppercase lg:text-[2rem]">
+                      <h3 className="t-sub">
                         {parts ? (
                           <>
                             {parts[0]}
@@ -88,7 +81,8 @@ function Equal(props: Props) {
                     </div>
                     <p
                       aria-hidden="true"
-                      className={`font-display text-[3.5rem] leading-[0.85] lg:text-[5.5rem] ${wine ? 'text-ground-accent' : 'text-ink'}`}
+                      // Composition pass: both numerals one equal secondary tone (t-meta grey), legible, never louder than the h3.
+                      className="font-display text-[2rem] leading-[0.9] text-[#5f5a53] lg:text-[2.75rem]"
                     >
                       {String(i + 1).padStart(2, '0')}
                     </p>
@@ -229,10 +223,10 @@ function KeepArrow({ label }: { label: string }) {
 
 /**
  * `primary-secondary`: DERIVED design (the page designs omit this section;
- * MERGED §7). First panel = lead option at full weight (bordered gray-light
- * card, shadow-card, filled button); second = softer (hairline border, no
- * fill, muted copy, text link). Page grammar: ink 2px border + gray-light as
- * in "Why both together".
+ * MERGED §7). First panel = lead option at full weight (1px wine hairline
+ * card, filled button); second = softer (hairline border, muted copy, text
+ * link). Composition pass G2 (2026-12-16): hairline cards only, no 2px box,
+ * no shadow; card labels `t-meta`, titles `t-sub`; header via SectionHead.
  */
 function PrimarySecondary({ eyebrow, eyebrowTick, heading, accentPhrase, panels, conclusion }: Props) {
   const rows = (panels ?? []).filter((p) => p && p.title?.trim() && p.body?.trim())
@@ -242,12 +236,9 @@ function PrimarySecondary({ eyebrow, eyebrowTick, heading, accentPhrase, panels,
   return (
     <Section tone="light">
       <Container>
-        <div className="flex flex-col gap-5 md:gap-6">
-          {eyebrow ? <Eyebrow tick={eyebrowTick === true}>{eyebrow}</Eyebrow> : null}
-          <AccentHeadline text={heading} accent={accentPhrase} level="section" />
-        </div>
+        <SectionHead eyebrow={eyebrow} tick={eyebrowTick === true} heading={heading} accent={accentPhrase} />
         {rows.length ? (
-          <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-[3fr_2fr] md:items-stretch md:gap-6">
+          <div className={`${HEAD_GAP} grid gap-4 md:grid-cols-[3fr_2fr] md:items-stretch md:gap-6`}>
             {rows.map((p, i) => {
               const primary = i === 0
               const hasLink = Boolean(resolveLinkHref(p.link) && p.link?.label?.trim())
@@ -256,20 +247,12 @@ function PrimarySecondary({ eyebrow, eyebrowTick, heading, accentPhrase, panels,
                   key={p.id ?? i}
                   className={
                     primary
-                      ? 'flex flex-col gap-4 border-2 border-ink bg-gray-light p-6 shadow-card md:p-8'
+                      ? 'flex flex-col gap-4 border border-ground-accent p-6 md:p-8'
                       : 'flex flex-col gap-3 border border-divider p-6 md:p-8'
                   }
                 >
-                  {p.label ? (
-                    <Eyebrow tick={primary} muted={!primary}>
-                      {p.label}
-                    </Eyebrow>
-                  ) : null}
-                  <h3
-                    className={`font-display font-normal uppercase ${
-                      primary ? 'text-h3-mobile md:text-h3' : 'text-xl text-gray-warm'
-                    } ${p.accentTitle ? 'text-ground-accent' : ''}`}
-                  >
+                  {p.label ? <p className="t-meta m-0">{p.label}</p> : null}
+                  <h3 className={`t-sub m-0 ${p.accentTitle ? 'text-ground-accent' : primary ? '' : 'text-gray-warm'}`}>
                     {p.title}
                   </h3>
                   <p className={primary ? 'whitespace-pre-line text-body-mobile md:text-body' : 'whitespace-pre-line text-small-mobile text-gray-warm md:text-small'}>

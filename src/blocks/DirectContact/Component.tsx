@@ -4,7 +4,7 @@ import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
 
-import { Container, Section } from '@/components/ui'
+import { Section } from '@/components/ui'
 import { cx } from '@/lib/cx'
 import type { SiteSetting } from '@/payload-types'
 
@@ -23,10 +23,14 @@ async function loadSettings(): Promise<Partial<SiteSetting>> {
   }
 }
 
-const LABEL =
-  'font-mono text-[11px] uppercase tracking-[0.12em] text-gray-warm md:font-body md:text-label md:font-bold md:tracking-eyebrow md:text-ink'
+/** Rule 3 / G3: row labels are meta (sentence case as entered, grey), never tracked caps. */
+const LABEL = 't-meta'
 const VALUE = 'text-[0.9375rem] font-bold md:text-body md:font-medium'
-const ROW = 'flex justify-between gap-3 md:block md:border-t-2 md:border-ink md:pt-3.5'
+/** Rule 4: 1px hairline rows. */
+const ROW = 'flex justify-between gap-3 md:block md:border-t md:border-divider md:pt-3.5'
+
+/** The contact page's single content edge: the 820px column its compact hero and form already use (G3, top-6 rule 6). */
+const COLUMN = 'mx-auto w-full max-w-[820px] px-container-mobile md:px-container'
 
 const ICON = 'size-5 shrink-0'
 function SocialIcon({ platform }: { platform: string }) {
@@ -150,25 +154,25 @@ export async function DirectContactBlock({ showEmail, showSocials, showLocation,
   const skip = skipFormLine?.trim()
 
   return (
-    <Section tone="light" pad="none" className="py-12 md:py-section">
-      <Container className={cx('grid items-start gap-8 md:gap-12', hasInfo && showMap && 'lg:grid-cols-[1fr_1.4fr]')}>
+    <Section tone="light">
+      <div className={cx(COLUMN, 'grid items-start gap-8 md:gap-10', hasInfo && showMap && 'md:grid-cols-[1fr_1.25fr]')}>
         {hasInfo && (
-          <div className="flex flex-col gap-5 border-t-2 border-ink pt-[22px] md:gap-6 md:border-t-0 md:pt-0">
-            {email && skip && <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-gray-warm md:hidden">{skip}</span>}
+          <div className="flex flex-col gap-5 border-t border-divider pt-[22px] md:gap-6 md:border-t-0 md:pt-0">
+            {email && skip && <span className="t-meta md:hidden">{skip}</span>}
             {email && (
-              <div className="md:border-t-2 md:border-ink md:pt-3.5">
+              <div className="md:border-t md:border-divider md:pt-3.5">
                 <span className={cx(LABEL, 'hidden md:block')}>{rowLabels?.email}</span>
                 <a
                   href={`mailto:${email}`}
-                  className="flex min-h-target items-center font-display text-[1.25rem] font-normal uppercase leading-[1.05] text-ink no-underline [overflow-wrap:anywhere] md:-mb-3 md:-mt-[6.5px] md:font-body md:text-body md:font-medium md:normal-case md:underline md:underline-offset-4"
+                  className="t-sub flex min-h-target items-center text-ink no-underline [overflow-wrap:anywhere] md:-mb-3 md:-mt-[6.5px] md:text-body! md:font-medium! md:underline md:underline-offset-4"
                 >
                   {email}
                 </a>
               </div>
             )}
-            {email && (locationText || reply) && <div aria-hidden="true" className="h-0.5 bg-divider md:hidden" />}
+            {email && (locationText || reply) && <div aria-hidden="true" className="h-px bg-divider md:hidden" />}
             {socials.length > 0 && (
-              <div className="order-last mt-1 flex flex-col gap-2.5 border-t-2 border-divider pt-[18px] md:order-none md:mt-0 md:border-ink md:pt-3.5">
+              <div className="order-last mt-1 flex flex-col gap-2.5 border-t border-divider pt-[18px] md:order-none md:mt-0 md:pt-3.5">
                 <span className={cx(LABEL, 'hidden md:block')}>{rowLabels?.socials}</span>
                 <ul className="flex flex-col gap-2.5 md:mt-1.5 md:flex-row md:flex-wrap md:gap-x-6 md:gap-y-1">
                   {socials.map((x, i) => (
@@ -206,16 +210,18 @@ export async function DirectContactBlock({ showEmail, showSocials, showLocation,
 
         {showMap && mapProps && (
           <figure className="m-0">
-            <div className="relative h-[360px] overflow-hidden border-2 border-ink bg-gray-light md:h-[340px]">
-              <div className="size-full sm:hidden">
+            {/* Two columns from md put the map in a ~400px column: the squarer phone drawing fits it (the wide drawing
+                would crop its scale bar), so it is used below sm and again from md; the wide one fills sm only. */}
+            <div className="relative h-[360px] overflow-hidden border border-divider bg-gray-light sm:h-[340px] md:aspect-[390/360] md:h-auto">
+              <div className="size-full sm:hidden md:block">
                 <ServiceAreaMap size="mobile" {...mapProps} />
               </div>
-              <div className="hidden size-full sm:block">
+              <div className="hidden size-full sm:block md:hidden">
                 <ServiceAreaMap size="desktop" {...mapProps} />
               </div>
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 left-0 bg-ink px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-cream"
+                className="t-meta absolute bottom-0 left-0 border-t border-r border-divider bg-cream px-3 py-1.5"
               >
                 {stamp}
               </span>
@@ -223,7 +229,7 @@ export async function DirectContactBlock({ showEmail, showSocials, showLocation,
             {caption && <figcaption className="mt-3.5 whitespace-pre-line text-[0.9375rem] leading-normal text-gray-warm">{caption}</figcaption>}
           </figure>
         )}
-      </Container>
+      </div>
     </Section>
   )
 }

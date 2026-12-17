@@ -65,7 +65,7 @@ export function ArticleHero({
   const figures = stats ?? []
 
   return (
-    <Section tone="light" pad="none" className="relative overflow-hidden pt-9 md:pt-18">
+    <Section tone="light" pad="none" ground="fixed" className="relative overflow-hidden pt-9 md:pt-18">
       <DotMatrix fade="corner" />
       {geometry !== false ? (
         // The 820px column reaches the corner below ~1200px, so until 1440 (90rem: a px value would sort before the
@@ -80,7 +80,7 @@ export function ArticleHero({
       <div className="relative z-10 mx-auto max-w-205 px-container-mobile md:px-container">
         {breadcrumb?.length ? <Breadcrumb items={breadcrumb} tone="light" /> : null}
         {eyebrow ? (
-          <HeroEyebrow className="mt-4">{eyebrow}</HeroEyebrow>
+          <HeroEyebrow className="mt-4 [&>*:last-child]:text-balance">{eyebrow}</HeroEyebrow>
         ) : null}
         <AccentHeadline
           text={heading}

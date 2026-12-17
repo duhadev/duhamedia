@@ -114,7 +114,11 @@ export function HeroInlineForm({ slot, submitLabel, formNote }: { slot: HeroForm
   )
 }
 
-/** p16 signup card: grey box, 2px ink frame, card shadow, own h2 + quiet line. */
+/**
+ * p16 signup card: own h2 + quiet line. Composition pass (rules 1 and 4): a 1px hairline card on the page
+ * ground (white, so the hero's dot matrix stays out of it), no 2px frame or offset shadow, h2 as a `t-sub`
+ * sub-head in the body face. Only the newsletter form-card hero renders it.
+ */
 export function HeroFormCard({
   slot,
   submitLabel,
@@ -134,8 +138,8 @@ export function HeroFormCard({
   const body = formBody?.trim()
   return (
     <div className={className}>
-      <div className="border-2 border-ink bg-gray-light px-5 py-5.5 shadow-card md:p-8">
-        {heading ? <h2 className="font-display text-[1.25rem] font-normal uppercase md:text-[1.375rem]">{heading}</h2> : null}
+      <div className="border border-divider bg-cream px-5 py-5.5 md:p-8">
+        {heading ? <h2 className="t-sub">{heading}</h2> : null}
         {body ? <p className="mt-2 text-[0.9375rem] leading-[1.6] whitespace-pre-line text-gray-warm md:mt-2.5">{body}</p> : null}
         <div className={heading || body ? 'mt-4.5 md:mt-5' : undefined}>
           <Form slot={slot} submitLabel={submitLabel} style="card" />

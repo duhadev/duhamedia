@@ -145,7 +145,7 @@ function TopRow({ card, labels, isVideo }: { card: FeedCardData; labels: FeedLab
         <span />
       )}
       {tag ? (
-        <span className="text-right font-mono text-[10px] leading-[1.4] tracking-[0.1em] text-gray-warm uppercase md:text-[11px]">
+        <span className="t-meta text-right">
           {icon ? <Icon name={icon} className="mr-1 inline-block size-[1.1em] align-[-0.2em]" /> : null}
           {tag}
         </span>
@@ -188,7 +188,7 @@ function TextMetric({ card }: { card: FeedCardData }) {
         {card.metricValue}
       </span>
       {card.metricLabel ? (
-        <span className="font-mono text-[10px] tracking-[0.1em] text-gray-warm uppercase md:text-[11px]">{card.metricLabel}</span>
+        <span className="t-meta">{card.metricLabel}</span>
       ) : null}
     </p>
   )

@@ -5,7 +5,7 @@ import type { BlockData } from '@/blocks/types'
 import { RichText } from '@/components/RichText'
 import { StudyPreview } from '@/components/StudyPreview'
 import { VideoFacade } from '@/components/VideoFacade'
-import { ButtonLink, CMSLink, Container, Eyebrow, Media, Section } from '@/components/ui'
+import { ButtonLink, CMSLink, Container, Eyebrow, Media, Section, SectionHead } from '@/components/ui'
 import { resolveLinkHref } from '@/components/ui/CMSLink'
 import { AccentHeadline } from '@/components/ui/AccentHeadline'
 import { cx } from '@/lib/cx'
@@ -16,8 +16,7 @@ type TestimonialRowProps = BlockData<'testimonialRow'>
 
 /* ----------------------------- small pieces ----------------------------- */
 
-const SMALL_LABEL = 'block text-[10px] font-bold uppercase tracking-[0.12em] text-gray-warm'
-const MONO = "font-mono text-[10px] uppercase tracking-[0.1em]"
+const SMALL_LABEL = 't-meta block' // rule 3: meta, never a second tracked-caps label
 
 const SOURCE_LABELS: Record<Testimonial['source'], string | null> = {
   direct: null,
@@ -88,8 +87,8 @@ function TestimonialCard({ t, text = false }: { t: Testimonial; text?: boolean }
   const hasTopRow = rating > 0 || sourceLabel
 
   return (
-    // `text`: no box, the quote sits under a 2px ink rule (owner 2026-11-08: "not cardy").
-    <figure className={text ? 'm-0 border-t-2 border-ink pt-5' : 'm-0 border border-divider bg-cream p-5'}>
+    // `text`: no box, the quote sits under a hairline (owner 2026-11-08: "not cardy"; rule 4: 1px only).
+    <figure className={text ? 'm-0 border-t border-divider pt-5' : 'm-0 border border-divider bg-cream p-5'}>
       {t.format === 'video' ? <VideoPoster t={t} /> : null}
       {hasTopRow ? (
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -98,7 +97,7 @@ function TestimonialCard({ t, text = false }: { t: Testimonial; text?: boolean }
               <Star key={i} />
             ))}
           </span>
-          {sourceLabel ? <span className={cx(MONO, 'text-gray-warm')}>{sourceLabel}</span> : null}
+          {sourceLabel ? <span className="t-meta">{sourceLabel}</span> : null}
         </div>
       ) : null}
       <blockquote
@@ -109,7 +108,7 @@ function TestimonialCard({ t, text = false }: { t: Testimonial; text?: boolean }
       {metric ? (
         <p className="mt-3 flex items-baseline gap-2">
           <span className="font-display text-h3-mobile text-ground-accent md:text-h3">{metric.value}</span>
-          {metric.label ? <span className="text-label font-bold uppercase text-gray-warm">{metric.label}</span> : null}
+          {metric.label ? <span className="t-meta">{metric.label}</span> : null}
         </p>
       ) : null}
       <figcaption className="mt-3 flex items-center gap-3 text-small-mobile font-bold">
@@ -146,9 +145,9 @@ function resolveStudy(card: TestimonialRowProps['studyCard'], featured: CaseStud
   return null
 }
 
-const CARD = 'flex flex-col gap-3 border-2 border-ink bg-cream px-5 py-5.5 text-ink md:gap-3.5 md:px-7 md:pt-7 md:pb-6.5'
+const CARD = 'flex flex-col gap-3 border border-divider bg-cream px-5 py-5.5 text-ink md:gap-3.5 md:px-7 md:pt-7 md:pb-6.5'
 const NUMBER = 'font-display text-metric-mobile leading-none text-ground-accent md:text-[3.5rem]'
-const NUMBER_LABEL = '-mt-1.5 text-[0.8125rem] font-bold uppercase tracking-[0.04em] text-gray-warm md:text-[0.875rem]'
+const NUMBER_LABEL = 't-meta -mt-1.5'
 
 type FallbackFigure = Extract<Study, { kind: 'metric' }>
 
@@ -163,11 +162,11 @@ function FigureCard({ figure }: { figure: FallbackFigure }) {
   )
 }
 
-/** The quiet fallback figure as typography under a 2px ink rule (`text` presentation). */
+/** The quiet fallback figure as typography under a hairline (`text` presentation). */
 function FigureText({ figure, label }: { figure: FallbackFigure; label?: string }) {
   const head = [label, figure.sub].filter((s): s is string => Boolean(s?.trim()))
   return (
-    <div className="border-t-2 border-ink pt-5 text-ink">
+    <div className="border-t border-divider pt-5 text-ink">
       {head.length ? (
         <div className="mb-4 flex flex-wrap gap-x-3 gap-y-1">
           {head.map((h, i) => (
@@ -210,7 +209,7 @@ function StudyColumn({
   headingAs: 'h2' | 'h3'
 }) {
   return (
-    <div className={text ? 'border-t-2 border-ink pt-5' : undefined}>
+    <div className={text ? 'border-t border-divider pt-5' : undefined}>
       <StudyPreview study={doc} size={wide ? 'row' : 'card'} linkLabel={readLabel || 'Read the case study'} label={label} headingAs={headingAs} factsAlign={centerFacts ? 'center' : 'start'} />
     </div>
   )
@@ -232,7 +231,6 @@ const COLS = { 1: '', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3' } as const
  */
 export function TestimonialRowView({
   eyebrow,
-  eyebrowTick,
   heading,
   accentPhrase,
   testimonials,
@@ -259,14 +257,24 @@ export function TestimonialRowView({
   const studyLabel = studyCard?.label?.trim()
   const text = presentation === 'text'
 
-  // No heading, an eyebrow and no cards: the eyebrow takes the heading slot and the study title is the section's h2.
-  const eyebrowAsHeading = !heading && Boolean(eyebrow) && cards.length === 0 && study !== null
+  // G4 (2026-12-16): a study shown on its own is ONE treatment on every page, the home band:
+  // SectionHead (eyebrow with tick, then the h2), then the wide preview with its hairline figure row.
+  // The study label ("A study in full") is the eyebrow, never a second label. With no heading, the
+  // block's eyebrow text takes the h2 slot (its words unchanged, only its role); with neither, the
+  // label stands alone and the study title is the section's h2.
+  const studyOnly = cards.length === 0 && study !== null && study.kind === 'study'
+  const bandEyebrow = studyOnly ? studyLabel || eyebrow || null : null
+  const bandHeading = studyOnly ? heading || (studyLabel && eyebrow ? eyebrow : null) : null
+  const bandAccent = studyOnly && heading ? accentPhrase : null
+  // Grey feature band when it heads its own section (rule 5); a label-only band stays on the light ground.
+  const bandTone = bandHeading ? 'grey' : 'light'
+  const eyebrowAsHeading = !heading && Boolean(eyebrow) && cards.length === 0 && study !== null && !studyOnly
 
+  // G10: the eyebrow is the section's one tracked label, with the tick and the muted grey.
   const eyebrowEl = eyebrow ? (
-    <span className={cx(SMALL_LABEL, eyebrowTick && 'flex items-center gap-2.5')}>
-      {eyebrowTick ? <span aria-hidden="true" className="size-2.25 shrink-0 rotate-45 bg-ground-accent" /> : null}
+    <Eyebrow tick muted>
       {eyebrow}
-    </span>
+    </Eyebrow>
   ) : null
 
   const asButton = showCta && ctaStyle === 'button'
@@ -288,11 +296,11 @@ export function TestimonialRowView({
     return (
       <Section tone="light" pad="none" className="py-12 md:pt-20 md:pb-24">
         <Container>
-          {heading ? <AccentHeadline text={heading} accent={accentPhrase} level={2} className="mb-6 md:mb-10" /> : null}
+          {heading ? <AccentHeadline text={heading} accent={accentPhrase} level="section" accentColor="ground" className="mb-10 md:mb-14" /> : null}
           <div className={cx('grid items-stretch gap-6 md:gap-8', cards.length > 0 && 'md:grid-cols-[1fr_2fr]')}>
             <div className="flex flex-col justify-center gap-1.5 md:bg-gray-light md:p-8">
               <span className={NUMBER}>{lead.value}</span>
-              <span className="text-[12px] font-bold uppercase tracking-[0.1em]">{lead.label}</span>
+              <span className="t-meta text-ink!">{lead.label}</span>
               {lead.sub?.trim() ? <span className="mt-1.5 text-[0.8125rem] leading-normal text-gray-warm">{lead.sub}</span> : null}
             </div>
             {cards.length > 0 ? (
@@ -314,10 +322,13 @@ export function TestimonialRowView({
   }
 
   return (
-    <Section tone="light" divider="top" className="max-md:pt-11 max-md:pb-12">
+    // Composition pass: a study on its own is a feature band with no hairline seam (rule 5).
+    <Section tone={studyOnly ? bandTone : 'light'} divider={studyOnly ? 'none' : 'top'} className={studyOnly ? undefined : 'max-md:pt-11 max-md:pb-12'}>
       <Container>
-        {heading ? (
-          <AccentHeadline text={heading} accent={accentPhrase} level={2} className="mb-6 md:mb-10" />
+        {studyOnly ? (
+          <SectionHead eyebrow={bandEyebrow} heading={bandHeading} accent={bandAccent} className="mb-10 md:mb-14" />
+        ) : heading ? (
+          <AccentHeadline text={heading} accent={accentPhrase} level="section" accentColor="ground" className="mb-10 md:mb-14" />
         ) : eyebrowAsHeading ? (
           <div className="mb-6 md:mb-8">{eyebrowEl}</div>
         ) : null}
@@ -336,16 +347,16 @@ export function TestimonialRowView({
           {study ? (
             <div className="flex flex-col gap-3.5 md:gap-5">
               {/* Beside testimonials the label sits above the rule, level with the eyebrow; alone it runs on the rule row. */}
-              {studyLabel && (!text || twoCol) ? <span className={SMALL_LABEL}>{studyLabel}</span> : null}
+              {studyLabel && (!text || twoCol) && !studyOnly ? <span className={SMALL_LABEL}>{studyLabel}</span> : null}
               {study.kind === 'study' ? (
                 <StudyColumn
                   doc={study.doc}
                   readLabel={studyCard?.readLabel?.trim() ?? ''}
-                  label={text && !twoCol ? studyLabel : undefined}
-                  text={text}
+                  label={text && !twoCol && !studyOnly ? studyLabel : undefined}
+                  text={text && !studyOnly}
                   wide={!twoCol}
                   centerFacts={studyCard?.centerFacts === true}
-                  headingAs={eyebrowAsHeading ? 'h2' : 'h3'}
+                  headingAs={eyebrowAsHeading || (studyOnly && !bandHeading) ? 'h2' : 'h3'}
                 />
               ) : text ? (
                 <FigureText figure={study} label={twoCol ? undefined : studyLabel} />
@@ -412,10 +423,8 @@ export function TestimonialClientVoiceView({
             <div className="mt-8 flex max-w-[66ch] flex-col gap-4 text-[1.0625rem] leading-[1.7] md:mt-10 md:gap-5.5">
               {heading || number ? (
                 <div className="flex flex-col gap-1.5 md:gap-2">
-                  {number ? <span className="font-display text-[0.8125rem] text-wine md:text-[0.875rem]">{number}</span> : null}
-                  {heading ? (
-                    <h2 className="m-0 font-display text-[1.25rem] leading-[1.15] font-normal uppercase md:text-[1.375rem]">{heading}</h2>
-                  ) : null}
+                  {number ? <span className="t-meta">{number}</span> : null}
+                  {heading ? <h2 className="t-sub m-0">{heading}</h2> : null}
                 </div>
               ) : null}
               <div className="flex flex-col gap-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:m-0 [&_ul]:list-disc [&_ul]:pl-6">
@@ -424,7 +433,7 @@ export function TestimonialClientVoiceView({
             </div>
           ) : null}
           {phases || hasLink ? (
-            <div className="mt-6 max-w-[66ch] border-2 border-ink p-5 md:mt-7 md:px-6 md:py-5.5">
+            <div className="mt-6 max-w-[66ch] border border-divider p-5 md:mt-7 md:px-6 md:py-5.5">
               {phaseLabel?.trim() ? <Eyebrow muted>{phaseLabel}</Eyebrow> : null}
               {phases ? <p className="m-0 mt-2.5 text-[0.9375rem] leading-[1.6] whitespace-pre-line">{phases}</p> : null}
               {hasLink ? (

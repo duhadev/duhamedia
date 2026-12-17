@@ -86,10 +86,11 @@ export async function NewsletterCrossSell({ delivered, heading, line, buttonLabe
           </p>
         ) : null}
         {showBox ? (
-          <div className="mt-6 flex flex-col gap-4 border-2 border-ink bg-gray-light p-5 py-6 md:mt-8 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-6 md:p-7">
+          // Rule 4 / G3: hairline card, no 2px ink box; the title is a sub-head (rule 1).
+          <div className="mt-6 flex flex-col gap-4 border border-divider bg-gray-light p-5 py-6 md:mt-8 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-6 md:p-7">
             <div>
-              <h3 className="font-display text-[1.375rem] font-normal uppercase md:text-h3">{boxTitle}</h3>
-              {boxLine ? <p className="mt-2 text-small text-gray-warm">{boxLine}</p> : null}
+              <h3 className="t-sub">{boxTitle}</h3>
+              {boxLine ? <p className="t-meta mt-2">{boxLine}</p> : null}
             </div>
             <ButtonLink link={link} variant="dark" size="md" className="w-full md:w-auto" />
           </div>

@@ -29,6 +29,8 @@ export function CategoryTabsNav({
   label?: string
 }) {
   const [active, setActive] = useState<string | null>(null)
+  const [moreRight, setMoreRight] = useState(true) // phones: more tabs hidden off the right edge
+  const faqRow = useRef<HTMLElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const jump = variant === 'jump'
 
@@ -65,6 +67,19 @@ export function CategoryTabsNav({
     box.scrollTo({ left: Math.max(0, left), behavior: reduced() ? 'auto' : 'smooth' })
   }, [active, jump])
 
+  useEffect(() => {
+    const box = faqRow.current
+    if (jump || !box) return
+    const check = () => setMoreRight(box.scrollWidth - box.clientWidth - box.scrollLeft > 4)
+    check()
+    box.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => {
+      box.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+  }, [jump, tabs])
+
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     const el = document.getElementById(id)
     if (!el) return // missing target: let the browser handle the hash
@@ -79,12 +94,14 @@ export function CategoryTabsNav({
     return (
       <nav
         aria-label={ariaLabel}
-        className="sticky top-header-mobile z-10 border-t border-b-2 border-t-divider border-b-ink bg-cream md:top-header"
+        // Rule 4: hairlines only (was a 2px ink rule under the bar).
+        className="sticky top-header-mobile z-10 border-y border-divider bg-cream md:top-header"
       >
         <Container>
           {/* The label sits outside the scroller so a sideways scroll (phones) can never clip it. */}
           <div className="flex min-h-13 items-stretch md:min-h-15">
-            <span className="mr-2 flex shrink-0 items-center gap-2.5 border-r border-divider pr-5 text-[11px] font-bold uppercase tracking-[0.1em] text-gray-warm md:pr-4 lg:pr-6">
+            {/* Rule 3: a meta label (t-meta, >= 12px, sentence case), not 11px tracked caps. */}
+            <span className="t-meta mr-2 flex shrink-0 items-center gap-2.5 border-r border-divider pr-5 md:pr-4 lg:pr-6">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
                 <path d="M4 6h16M4 12h16M4 18h10" />
               </svg>
@@ -119,12 +136,24 @@ export function CategoryTabsNav({
     )
   }
 
+  // One treatment at every width (rule 4): text tabs on the hairline bar, the current one marked by a
+  // wine rule along its foot. Phones scroll the row sideways (was: 2px ink pills on phones only).
   return (
     <div className="sticky top-header-mobile z-10 border-y border-divider bg-cream md:top-header">
-      <Container className="md:max-w-[820px] md:px-container">
+      <Container className="relative md:max-w-[820px] md:px-container">
+        {/* Phones: a fade into the bar ground says the row scrolls sideways; it goes once the last tab is in view. */}
+        <span
+          aria-hidden="true"
+          style={{ backgroundImage: 'linear-gradient(to left, var(--color-cream) 25%, transparent)' }}
+          className={cx(
+            'pointer-events-none absolute inset-y-0 right-0 z-[1] w-16 transition-opacity md:hidden',
+            moreRight ? 'opacity-100' : 'opacity-0',
+          )}
+        />
         <nav
+          ref={faqRow}
           aria-label={ariaLabel}
-          className="-mx-container-mobile flex gap-2 overflow-x-auto px-container-mobile py-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:py-0 [&::-webkit-scrollbar]:hidden"
+          className="-mx-container-mobile flex overflow-x-auto px-container-mobile [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((t) => {
             const on = active === t.anchorId
@@ -135,13 +164,11 @@ export function CategoryTabsNav({
                 aria-current={on ? 'location' : undefined}
                 onClick={(e) => onClick(e, t.anchorId)}
                 className={cx(
-                  // ix-draw: on hover an ink rule draws in along the (transparent) desktop bottom border; the active
-                  // tab keeps its solid border. On the mobile pills the rule sits under the opaque pill border.
-                  'ix-draw inline-flex min-h-target shrink-0 items-center rounded-full border-2 border-ink px-4 text-[13px] font-bold whitespace-nowrap text-ink no-underline',
-                  'md:min-h-11.5 md:rounded-none md:border-0 md:border-b-2 md:px-[18px] md:py-3.5 md:text-sm',
-                  on
-                    ? 'bg-ink text-cream md:border-ground-accent md:bg-transparent md:text-ink'
-                    : 'md:border-transparent',
+                  // ix-draw: on hover an ink rule draws in along the (transparent) bottom border; the active
+                  // tab keeps its solid wine border. First tab sits flush on the column's left edge.
+                  'ix-draw inline-flex min-h-target shrink-0 items-center border-b-2 px-3.5 py-3 text-sm font-bold whitespace-nowrap text-ink no-underline first:pl-0',
+                  'md:min-h-11.5 md:px-[18px] md:py-3.5 md:first:pl-0',
+                  on ? 'border-ground-accent' : 'border-transparent',
                 )}
               >
                 {t.label}

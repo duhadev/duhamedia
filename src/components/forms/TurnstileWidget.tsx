@@ -30,12 +30,17 @@ export type TurnstileWidgetProps = {
   appearance?: TurnstileAppearance
   /** Fires with a fresh token, and with `null` when it expires or errors. */
   onTokenChange?: (token: string | null) => void
+  /**
+   * Layout only: `true` when Cloudflare is about to show an interactive challenge (`before-interactive-callback`).
+   * With `appearance: 'interaction-only'` the widget is otherwise zero-height, so the form can collapse its gap.
+   */
+  onChallenge?: () => void
   theme?: 'auto' | 'light' | 'dark'
   className?: string
 }
 
 export const TurnstileWidget = React.forwardRef<TurnstileInstance | undefined, TurnstileWidgetProps>(
-  function TurnstileWidget({ siteKey, id, appearance = 'always', onTokenChange, theme = 'light', className }, ref) {
+  function TurnstileWidget({ siteKey, id, appearance = 'always', onTokenChange, onChallenge, theme = 'light', className }, ref) {
     return (
       <Turnstile
         ref={ref}
@@ -54,6 +59,7 @@ export const TurnstileWidget = React.forwardRef<TurnstileInstance | undefined, T
         onSuccess={(token) => onTokenChange?.(token)}
         onExpire={() => onTokenChange?.(null)}
         onError={() => onTokenChange?.(null)}
+        onBeforeInteractive={() => onChallenge?.()}
       />
     )
   },

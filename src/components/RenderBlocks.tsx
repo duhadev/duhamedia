@@ -31,7 +31,48 @@ type AnyBlockComponent = React.ComponentType<Record<string, unknown>>
  * - `accordionFAQ` gets `emitJsonLd={false}` when `pageJsonLd` is set: the page
  *   (PageView → PageFaqJsonLd) then emits ONE merged FAQPage for all of them.
  */
+/**
+ * Rule 5 joins (docs/design-rules.md §5): a row listed here, directly after the row it belongs to, gets
+ * `groundJoin` and renders on the ground of the section above it instead of taking its own alternation
+ * slot (styles.css, Section `ground="join"`). Pairs read as ONE document, so they keep a hairline seam.
+ * `prev`/`next` are `blockType` or `blockType:variant`.
+ */
+const GROUND_JOINS: ReadonlyArray<readonly [prev: string, next: string]> = [
+  ['serviceSheet', 'specLedger:tools'], // a service and its toolkit (/services)
+  ['accordionFAQ:group', 'accordionFAQ:group'], // FAQ categories: one long-form document (G1, /faq)
+  ['richContent:article', 'metricEvent:facts'], // an article and its company facts (/about)
+]
+
+/** Blocks that sit on the 820px reading column (`max-w-205`), not the 1152px container. */
+const NARROW_COLUMN: readonly string[] = ['formEmbed', 'bookingEmbed', 'accordionFAQ:group']
+
+const rowKey = (row: LayoutRow | undefined): string[] => {
+  if (!row) return []
+  const variant = (row as { variant?: unknown }).variant
+  return typeof variant === 'string' ? [row.blockType, `${row.blockType}:${variant}`] : [row.blockType]
+}
+
+function joinsPrevious(block: LayoutRow, prev: LayoutRow | undefined): boolean {
+  const here = rowKey(block)
+  const before = rowKey(prev)
+  return GROUND_JOINS.some(([p, n]) => before.includes(p) && here.includes(n))
+}
+
 function injectedProps(
+  block: LayoutRow,
+  ctx: { tabs: ReturnType<typeof deriveCategoryTabs>; anchors: string[]; pageJsonLd: boolean },
+  prev?: LayoutRow,
+): Record<string, unknown> {
+  const join = joinsPrevious(block, prev) ? { groundJoin: true } : {}
+  // G1 one content edge: a newsletter band under a narrow-column block shares that block's left edge.
+  const column =
+    (block.blockType === 'newsletterBand' || block.blockType === 'teamIntro') && rowKey(prev).some((k) => NARROW_COLUMN.includes(k))
+      ? { column: 'reading' }
+      : {}
+  return { ...join, ...column, ...ownInjectedProps(block, ctx) }
+}
+
+function ownInjectedProps(
   block: LayoutRow,
   ctx: { tabs: ReturnType<typeof deriveCategoryTabs>; anchors: string[]; pageJsonLd: boolean },
 ): Record<string, unknown> {
@@ -84,7 +125,7 @@ export function RenderBlocks({
         if (Component) {
           return (
             <Fragment key={key}>
-              <Component {...(block as Record<string, unknown>)} {...injectedProps(block, ctx)} />
+              <Component {...(block as Record<string, unknown>)} {...injectedProps(block, ctx, blocks[index - 1])} />
             </Fragment>
           )
         }

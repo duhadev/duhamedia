@@ -24,7 +24,8 @@ export function PageView({ page }: { page: Page }) {
   return (
     <PageShell header={page.headerVariant} footer={page.footerVariant}>
       {page.readingProgress ? <ReadingProgress /> : null}
-      <main>
+      {/* Rule 5: layout sections alternate grounds by position (styles.css, Section `ground`). */}
+      <main data-grounds="auto">
         <RenderBlocks blocks={layout} pageJsonLd />
         <PageFaqJsonLd layout={layout} />
         <BreadcrumbJsonLd crumbs={heroCrumbs(layout)} currentUrl={path ? absoluteUrl(path) : undefined} />

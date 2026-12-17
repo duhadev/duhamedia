@@ -180,7 +180,7 @@ async function ProofCapacity({
   const both = Boolean(cap && clients.length)
 
   return (
-    <Section tone="grey" pad="none" divider="both">
+    <Section tone="grey" pad="none">
       <Container className={cx('flex flex-col py-6 md:py-9.5', both ? 'gap-4 md:grid md:grid-cols-2 md:gap-0' : 'items-center md:items-center')}>
         {cap ? (
           <CapacityLine
@@ -198,7 +198,7 @@ async function ProofCapacity({
               cap ? 'border-t border-divider pt-3.5 md:flex-col md:items-start md:justify-center md:gap-1.5 md:self-stretch md:border-t-0 md:border-l md:pt-0 md:pl-12' : 'md:flex-col md:items-center md:gap-1.5',
             )}
           >
-            {eyebrow ? <Eyebrow muted>{eyebrow}</Eyebrow> : null}
+            {eyebrow ? <p className="t-meta m-0">{eyebrow}</p> : null}
             <ul
               aria-label={eyebrow || 'Clients'}
               className="m-0 flex list-none flex-wrap justify-end gap-x-6 gap-y-1 p-0 md:justify-start"
@@ -250,7 +250,7 @@ function CapacityLine({
       </p>
       <div>
         {label ? (
-          <p id={`${uid}-l`} className="m-0 font-display text-[0.875rem] uppercase tracking-[0.02em] md:text-[1rem]">
+          <p id={`${uid}-l`} className="m-0 text-[0.9375rem] leading-tight font-bold md:text-[1rem]">
             {label}
           </p>
         ) : null}

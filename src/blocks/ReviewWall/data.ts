@@ -1,7 +1,7 @@
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 
-import type { Testimonial } from '@/payload-types'
+import type { CaseStudy, Testimonial } from '@/payload-types'
 
 import type { ReviewWallProps } from './Component'
 
@@ -85,5 +85,34 @@ export async function loadWallTestimonials(props: ReviewWallProps): Promise<Test
   } catch (error) {
     console.error('[ReviewWall] could not load published testimonials for the wall; rendering the empty state', error)
     return []
+  }
+}
+
+/* ---------------------------- launch fallback ---------------------------- */
+
+/**
+ * G5 launch fallback: the newest PUBLISHED case study ticked "Featured" (the
+ * same study the rest of the site pulls), or null. Public read
+ * (`overrideAccess: false`, `draft: false`, explicit `_status`), so a draft can
+ * never come back. Never throws.
+ */
+export async function loadFallbackStudy(): Promise<CaseStudy | null> {
+  try {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'case-studies',
+      where: { and: [{ featured: { equals: true } }, { _status: { equals: 'published' } }] },
+      sort: '-publishedAt',
+      limit: 1,
+      depth: 1,
+      draft: false,
+      overrideAccess: false,
+      pagination: false,
+    })
+    const doc = docs[0]
+    return doc && doc._status === 'published' && doc.slug && doc.title?.trim() ? doc : null
+  } catch (error) {
+    console.error('[ReviewWall] could not load the featured case study for the empty state', error)
+    return null
   }
 }
