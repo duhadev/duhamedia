@@ -296,6 +296,10 @@ export interface HeroBlock {
    */
   size?: ('default' | 'compact') | null;
   /**
+   * Full-bleed sun fills the first screen: the text is centred at the top and the large wine logo rises out of the bottom edge of the hero, like a sunrise. Made for the homepage. It shows the eyebrow, headline (with its accent), badge, paragraph, side microcopy, buttons, small note and proof line. If the hero also has key figures, an at-a-glance card, phase steps, two-up callouts, a breadcrumb, or the logo shape switched off, the standard style is used instead.
+   */
+  heroStyle?: ('default' | 'full-bleed-sun') | null;
+  /**
    * Compact heroes only. Narrow keeps the text in a tight column; wide lets it span the full page width. Left empty, the hero picks automatically (wide when it shows figures or the average rating, otherwise narrow).
    */
   width?: ('narrow' | 'wide') | null;
@@ -5362,6 +5366,7 @@ export interface PagesSelect<T extends boolean = true> {
 export interface HeroBlockSelect<T extends boolean = true> {
   variant?: T;
   size?: T;
+  heroStyle?: T;
   width?: T;
   eyebrow?: T;
   eyebrowTick?: T;

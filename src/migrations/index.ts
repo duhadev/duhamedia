@@ -56,6 +56,7 @@ import * as migration_20261109_151000_home_b from './20261109_151000_home_b';
 import * as migration_20261109_163910_admin_wording_defaults from './20261109_163910_admin_wording_defaults';
 import * as migration_20261110_025312_service_pages_schema from './20261110_025312_service_pages_schema';
 import * as migration_20261110_030000_service_pages from './20261110_030000_service_pages';
+import * as migration_20261217_210222_hero_style from './20261217_210222_hero_style';
 
 export const migrations = [
   {
@@ -347,5 +348,10 @@ export const migrations = [
     up: migration_20261110_030000_service_pages.up,
     down: migration_20261110_030000_service_pages.down,
     name: '20261110_030000_service_pages',
+  },
+  {
+    up: migration_20261217_210222_hero_style.up,
+    down: migration_20261217_210222_hero_style.down,
+    name: '20261217_210222_hero_style',
   },
 ];
