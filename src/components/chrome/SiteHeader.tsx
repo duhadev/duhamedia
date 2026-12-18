@@ -47,7 +47,7 @@ export async function SiteHeader({ variant = 'standard' }: { variant?: HeaderVar
   const linkClass = `${HIT_AREA} inline-flex min-h-target items-center text-[15px] font-medium text-ink no-underline`
 
   return (
-    <header className="sticky top-0 z-50 border-b border-divider bg-cream">
+    <header data-site-header className="sticky top-0 z-50 border-b border-divider bg-cream">
       <Container className="flex h-header-mobile items-center justify-between md:h-header">
         <SiteLogo size="header" href="/" label={homeLabel} />
         {links.length > 0 || cta ? (

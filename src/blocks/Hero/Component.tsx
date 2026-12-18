@@ -15,6 +15,7 @@ import { HeroGlance, glanceRows } from './HeroGlance'
 import { HeroMotion } from './HeroMotion'
 import { HeroInlineForm, resolveHeroForm, type HeroFormSlot } from './HeroForm'
 import { LOGO_MASK } from './logoMask'
+import { MergeHero, mergeFits, type MergeScheme } from './MergeHero'
 import { regimentDelay } from './regiment'
 import { ServiceHero } from './ServiceHero'
 import { VslHero } from './VslHero'
@@ -31,8 +32,13 @@ import { VslHero } from './VslHero'
  * `heroStyle: 'full-bleed-sun'` swaps the default-size typographic hero for the
  * horizon composition (FullBleedSunHero.tsx) when it has nothing that needs the
  * standard layout's columns (fullBleedSunFits); otherwise the standard style renders.
+ * `heroStyle: 'merge'` renders the homepage lockup (MergeHero.tsx); `previewScheme` is showcase-only.
  */
-export async function HeroBlock({ leadMagnetId, ...props }: BlockData<'hero'> & { leadMagnetId?: number }) {
+export async function HeroBlock({
+  leadMagnetId,
+  previewScheme,
+  ...props
+}: BlockData<'hero'> & { leadMagnetId?: number; previewScheme?: MergeScheme }) {
   if (props.variant === 'service') return <ServiceHero {...props} />
   if (props.variant === 'article') return <ArticleHero {...props} />
   if (props.variant === 'vsl') return <VslHero {...props} />
@@ -42,6 +48,7 @@ export async function HeroBlock({ leadMagnetId, ...props }: BlockData<'hero'> & 
     const ratingText = rating ? `${rating.average} avg · ${rating.count} ${rating.count === 1 ? 'rating' : 'ratings'}` : ''
     return <FormCardHero {...props} slot={slot} ratingText={ratingText} />
   }
+  if (!slot && props.heroStyle === 'merge' && mergeFits(props)) return <MergeHero {...props} previewScheme={previewScheme} />
   if (!slot && props.heroStyle === 'full-bleed-sun' && fullBleedSunFits(props)) {
     return <FullBleedSunHero {...props} ratingText={rating ? ratingLine(rating) : ''} />
   }

@@ -1,0 +1,220 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T14:42:46Z"
+ },
+ "title": "Duha homepage hero: locked + new directions",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1300,
+   "title": "Locked · Black"
+  },
+  "LockedWhite.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1300,
+   "title": "Locked · White"
+  },
+  "N1Vertical.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1300,
+   "title": "Locked · Vertical GROW"
+  },
+  "N2Zoom.dc.html": {
+   "x": 0,
+   "y": 1960,
+   "w": 390,
+   "h": 1300,
+   "title": "Zoom out of the sun · N"
+  },
+  "N3Bento.dc.html": {
+   "x": 940,
+   "y": 4300,
+   "w": 390,
+   "h": 1300,
+   "title": "Bento · N"
+  },
+  "N4Sentence.dc.html": {
+   "x": 1410,
+   "y": 1960,
+   "w": 390,
+   "h": 1300,
+   "title": "The sentence · N"
+  },
+  "N5Eclipse.dc.html": {
+   "x": 0,
+   "y": 4300,
+   "w": 390,
+   "h": 1300,
+   "title": "Eclipse stage · N"
+  },
+  "N6Monument.dc.html": {
+   "x": 470,
+   "y": 4300,
+   "w": 390,
+   "h": 1300,
+   "title": "Monument · N"
+  },
+  "N7Stack.dc.html": {
+   "w": 390,
+   "h": 1300,
+   "title": "Stacked cards · N",
+   "x": 470,
+   "y": 1960
+  },
+  "N8Gather.dc.html": {
+   "w": 390,
+   "h": 1300,
+   "title": "Bands gather · N",
+   "x": 1880,
+   "y": 1960
+  },
+  "N9OneWord.dc.html": {
+   "w": 390,
+   "h": 1300,
+   "title": "One word · N",
+   "x": 1410,
+   "y": 4300
+  },
+  "N10ZoomIn.dc.html": {
+   "w": 390,
+   "h": 1300,
+   "title": "Zoom into the sun · N",
+   "x": 1880,
+   "y": 4300
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "LockedWhite.dc.html",
+  "N1Vertical.dc.html",
+  "N2Zoom.dc.html",
+  "N7Stack.dc.html",
+  "N3Bento.dc.html",
+  "N4Sentence.dc.html",
+  "N8Gather.dc.html",
+  "N9OneWord.dc.html",
+  "N10ZoomIn.dc.html",
+  "N5Eclipse.dc.html",
+  "N6Monument.dc.html"
+ ],
+ "notes": {
+  "n0": {
+   "x": 0,
+   "y": 1380,
+   "w": 390,
+   "text": "Locked 2026-12-18",
+   "fill": "green"
+  },
+  "n1": {
+   "x": 470,
+   "y": 1380,
+   "w": 390,
+   "text": "Locked 2026-12-18",
+   "fill": "green"
+  },
+  "n2": {
+   "x": 940,
+   "y": 1380,
+   "w": 390,
+   "text": "Locked 2026-12-18",
+   "fill": "green"
+  },
+  "n3": {
+   "x": 0,
+   "y": 3340,
+   "w": 390,
+   "text": "Zoom out of the sun (white, centred). The page opens inside the sun: its bands fill the screen as stripes, then the camera pulls back 11x and they turn out to be the O of SHOPIFY. Calm centred lockup. 3/7: centred stat at the fold, 3 in wine.",
+   "fill": "gray"
+  },
+  "n4": {
+   "x": 940,
+   "y": 5680,
+   "w": 390,
+   "text": "Rejected 2026-12-18 (replaced by Stacked cards). Bento (black). The hero is a set of hairline tiles that settle in one by one: a dotted BUILD. / GR☉W. tile (the sun drops into the O on a spring), a copy-and-buttons tile, the three real stores as flat frameless screens with their names, then 3/7 as its own stat tile.",
+   "fill": "red"
+  },
+  "n5": {
+   "x": 1410,
+   "y": 3340,
+   "w": 390,
+   "text": "The sentence (white), trimmed. Only the huge sentence, arriving word by word out of a soft blur while the sun spins up into GR☉W, then the two buttons and one 3 / 7 line.",
+   "fill": "gray"
+  },
+  "n6": {
+   "x": 0,
+   "y": 5680,
+   "w": 390,
+   "text": "Rejected 2026-12-18. Eclipse stage (black). Night and Eclipse grown up: a 250px sun hangs centre stage, an ink disc slides off it like an eclipse ending and one soft glow comes up. Centred type below. 3/7: the last ruled row of the centred stores list.",
+   "fill": "red"
+  },
+  "n7": {
+   "x": 470,
+   "y": 5680,
+   "w": 390,
+   "text": "Rejected 2026-12-18. Monument (white). GROW cut in two and set at 165px: GR / ☉W. Outlined letters fill solid as the sun rises into its O on a spring. Custom Shopify stores. and Then we (wine) sit small above. 3/7: a seven-segment bar, three filled wine, number and reason under it.",
+   "fill": "red"
+  },
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Locked — The merge",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "t2": {
+   "x": 0,
+   "y": 1700,
+   "text": "New directions",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "n8": {
+   "w": 390,
+   "x": 470,
+   "y": 3340,
+   "fill": "green",
+   "text": "APPROVED FOR BUILD 2026-12-18 as a homepage section under the locked hero. Stacked cards (black). The section pins and each card slides up over the last, the one behind shrinking and dimming so the stack reads. Card 1 is the GR☉W. lockup with both buttons; then Abu Oud, Kayra Imports and Saffron Threads as flat screens; the white 3 / 7 card lands last and the page scrolls on. Scroll inside the frame."
+  },
+  "n9": {
+   "w": 390,
+   "x": 1880,
+   "y": 3340,
+   "fill": "purple",
+   "text": "Bands gather (black). The sun's four bands slide in from alternate sides as full-width stripes across the screen, then gather and close into the O of GR☉W. Almost no copy: the lockup, two buttons, 3 / 7 at the fold."
+  },
+  "n10": {
+   "w": 390,
+   "x": 1410,
+   "y": 5680,
+   "fill": "red",
+   "text": "Rejected 2026-12-18 (too empty). One word (white). GR☉W at 104px is the hero. Each letter rises out of its own baseline, then the O is drawn by its four bands sliding in from alternate sides and locking. Two buttons, 3 / 7 at the fold, nothing else."
+  },
+  "n11": {
+   "w": 390,
+   "x": 1880,
+   "y": 5680,
+   "fill": "red",
+   "text": "Rejected 2026-12-18 (too empty). Zoom into the sun (black). The reverse of Zoom out: the hero pins, and as you scroll the camera pushes into the O until its bands fill the screen; the other words fade away and 3 / 7 lands on top. Scroll inside the frame."
+  },
+  "t3": {
+   "x": 0,
+   "y": 4000,
+   "text": "Rejected",
+   "kind": "title1",
+   "maxW": 2270
+  }
+ },
+ "designSystems": []
+}

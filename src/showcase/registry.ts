@@ -3,6 +3,7 @@ import type { CategoryTab } from '@/blocks/CategoryTabs/Component'
 import type { LinkStackData } from '@/blocks/LinkStack/Component'
 import type { PostItem, PostListData } from '@/blocks/PostList/Component'
 import type { PreviewScarcity } from '@/blocks/ProofStrip/Component'
+import type { MergeScheme } from '@/blocks/Hero/MergeHero'
 import type { BlockData, PageBlockType } from '@/blocks/types'
 import type { CaseStudy, Client, Faq, Media, TeamMember, Testimonial } from '@/payload-types'
 import { PRICING, PROCESS_GRID, SHEET_BUILD, SHEET_GROW, TOOLS } from '@/lib/brochureCopy'
@@ -12,6 +13,7 @@ import * as SVC from '@/lib/servicesCopy'
 const noType = <T extends { blockType: string }>({ blockType: _b, ...rest }: T): Omit<T, 'blockType'> => rest
 
 import { homeBEntries } from './homeB'
+import { homeMergeEntries } from './homeMerge'
 import { servicePagesEntries } from './servicePages'
 import { customLink, figure, h, hr, internalLink, p, quote, root, text, ul } from './lexical'
 
@@ -64,7 +66,8 @@ type ShowcaseExtras = {
   categoryTabs: { tabs?: CategoryTab[] }
   linkStack: Pick<LinkStackData, 'previewStudy'>
   postList: Pick<PostListData, 'previewPosts' | 'previewTotal'>
-  proofStrip: { previewScarcity?: PreviewScarcity }
+  proofStrip: { previewScarcity?: PreviewScarcity; previewClients?: Client[] }
+  hero: { previewScheme?: MergeScheme }
 }
 
 /** The `data` of a showcase entry for block `K` (row without `blockType`, plus showcase-only props). */
@@ -3214,4 +3217,5 @@ export const showcaseEntries: ShowcaseEntry[] = [
   },
   ...homeBEntries,
   ...servicePagesEntries,
+  ...homeMergeEntries,
 ]

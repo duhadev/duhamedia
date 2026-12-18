@@ -8,6 +8,8 @@ import { cx } from '@/lib/cx'
 import { fillScarcityTokens, type ScarcityCounts } from '@/lib/scarcity'
 import type { Client, Scarcity } from '@/payload-types'
 
+import { ProofStack } from './Stack'
+
 const MD_COLS = ['', 'md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-3']
 
 type Statement = NonNullable<Scarcity['statements']>[number]
@@ -23,7 +25,8 @@ type Resolved = { loud: string; label?: string; reason: string; big: boolean }
  * renders NO reason line (an explicit override of the loud/quiet rule for THIS strip only; every
  * other scarcity consumer, incl. the `metrics` variant's capacity tile below, keeps its reason).
  */
-export async function ProofStripBlock(props: BlockData<'proofStrip'>) {
+export async function ProofStripBlock(props: BlockData<'proofStrip'> & { previewClients?: Client[] }) {
+  if (props.variant === 'stack') return <ProofStack {...props} />
   if (props.variant === 'metrics') return <ProofMetrics {...props} />
   if (props.variant === 'capacity') return <ProofCapacity {...props} />
   const { statements, pricingNote, logos } = props

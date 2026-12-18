@@ -1,0 +1,142 @@
+/*
+ * ProofStrip `stack` (Stack.tsx). Ported from design-reference/home-merge-2026-12-18/N7Stack.dc.html,
+ * cards 2-4 (390 build): sticky cards 24px radius, 24px padding, 10px peek step, 40px apart, a flat
+ * 14px-radius screen, mono number, Archivo name, the bold link with the wine up-right arrow. The md+
+ * layout is ours (no desktop design): a wide card, name/link column left, the desktop screenshot right.
+ *
+ * Grounds: black (N7's palette: #000 ground, #141414 card, white/16 hairline, #262626 screen, #A3A3A3
+ * kicker) under prefers-color-scheme: dark, matching the merge hero; otherwise the section's own
+ * alternating ground with the opposite ground as the card and a hairline (design-rules §4/§5).
+ * The dark literals live only here, like the merge hero's.
+ */
+.pst {
+  --pst-bg: var(--section-ground, var(--color-cream));
+  --pst-fg: var(--color-ink);
+  --pst-card: var(--section-alt, var(--color-gray-light));
+  --pst-edge: var(--color-divider);
+  --pst-screen: rgba(17, 17, 17, 0.06);
+  --pst-kicker: #5f5a53;
+  --pst-dim: 0.93;
+  --hdr: var(--spacing-header-mobile);
+}
+@media (prefers-color-scheme: dark) {
+  .pst {
+    --pst-bg: #000;
+    --pst-fg: #fff;
+    --pst-card: #141414;
+    --pst-edge: rgba(255, 255, 255, 0.16);
+    --pst-screen: #262626;
+    --pst-kicker: #a3a3a3;
+    --pst-dim: 0.4;
+  }
+}
+@media (min-width: 48rem) {
+  .pst { --hdr: var(--spacing-header); }
+}
+
+.pst-ground { background-color: var(--pst-bg); color: var(--pst-fg); }
+
+/* ---------- cards: phones (N7) ---------- */
+.pst-card {
+  position: sticky;
+  top: calc(var(--hdr) + 0.5rem + var(--i) * 10px);
+}
+.pst-card + .pst-card { margin-top: 2.5rem; }
+.pst-in {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  height: clamp(32rem, calc(100svh - var(--hdr) - 5rem), 45rem);
+  padding: 1.5rem;
+  border-radius: 24px;
+  border: 1px solid var(--pst-edge);
+  background-color: var(--pst-card);
+  transform-origin: 50% 0;
+}
+.pst-card-bare { position: static; }
+.pst-card-bare .pst-in { height: auto; }
+/* a name card is short: it does not stick or get pushed, it is a plain list row */
+.pst-meta { display: flex; flex-direction: column; gap: 0.375rem; }
+.pst-kicker {
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pst-kicker);
+}
+.pst-name {
+  font-size: 2.5rem;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.pst-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--spacing-target);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--pst-fg);
+  text-decoration: none;
+}
+.pst-link:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.pst-link:focus-visible { outline: 2px solid var(--pst-fg); outline-offset: 2px; }
+.pst-arrow { color: var(--color-ground-accent); flex: none; }
+.pst-shot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background-color: var(--pst-screen);
+}
+.pst-img { object-position: top center !important; }
+.pst-head { color: var(--pst-fg); }
+
+/* ---------- md+: wide cards ---------- */
+@media (min-width: 48rem) {
+  .pst-card + .pst-card { margin-top: 3rem; }
+  .pst-in {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2rem;
+    height: auto;
+    padding: 2rem;
+  }
+  .pst-meta { gap: 0.625rem; padding-top: 0.25rem; }
+  .pst-name { font-size: clamp(2.5rem, 4.4vw, 3.75rem); }
+  .pst-link { margin-top: 0.25rem; font-size: 1rem; }
+  /* the desktop shot at its own 16:10, capped so a card always fits under the header */
+  .pst-shot { aspect-ratio: 16 / 10; max-height: calc(100svh - var(--hdr) - 7rem); align-self: start; }
+  .pst-card-bare .pst-in { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .pst-card-bare .pst-meta { display: contents; }
+  .pst-card-bare .pst-kicker { grid-column: 1 / -1; }
+  .pst-card-bare .pst-link { grid-column: 2; grid-row: 2; margin: 0; }
+}
+@media (min-width: 64rem) {
+  .pst-in { gap: 3rem; padding: 2.5rem; }
+}
+
+/* ---------- the card behind shrinks and dims as the next one slides over it (N7 push7) ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pst-list { timeline-scope: --pst2, --pst3, --pst4, --pst5, --pst6; }
+    .pst-card:nth-child(2) { view-timeline-name: --pst2; }
+    .pst-card:nth-child(3) { view-timeline-name: --pst3; }
+    .pst-card:nth-child(4) { view-timeline-name: --pst4; }
+    .pst-card:nth-child(5) { view-timeline-name: --pst5; }
+    .pst-card:nth-child(6) { view-timeline-name: --pst6; }
+    .pst-card:not(:last-child, .pst-card-bare) > .pst-in {
+      animation: pstPush linear both;
+      animation-range: cover 0% cover 48%;
+    }
+    .pst-card:nth-child(1) > .pst-in { animation-timeline: --pst2; }
+    .pst-card:nth-child(2) > .pst-in { animation-timeline: --pst3; }
+    .pst-card:nth-child(3) > .pst-in { animation-timeline: --pst4; }
+    .pst-card:nth-child(4) > .pst-in { animation-timeline: --pst5; }
+    .pst-card:nth-child(5) > .pst-in { animation-timeline: --pst6; }
+  }
+}
+@keyframes pstPush { to { transform: scale(0.92); filter: brightness(var(--pst-dim)); } }

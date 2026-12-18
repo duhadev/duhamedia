@@ -1,0 +1,248 @@
+/*
+ * Hero `heroStyle: 'merge'` (MergeHero.tsx). Ported from design-reference/home-merge-2026-12-18:
+ * Main.dc.html (Locked · Black) and LockedWhite.dc.html (Locked · White), 390px builds; the md+
+ * spread is ours (no desktop design), in the same lockup language.
+ *
+ * Palette: the white version uses the site tokens. The black version is "true black" by the human's
+ * order (2026-12-18); its greys are the design's literals (#000 ground, #A3A3A3 eyebrow, #D4D4D4 body)
+ * and live only in this file, scoped to this hero and to the header while fused into it.
+ * Motion: Main.dc.html verbatim (durations, eases, delays), offset by the hero's --t0 (intro hand-off,
+ * heroMotion.css). Calm by order: fade-up lines, the sun's flight + spring, the band snap. No blur.
+ */
+
+/* ---------- palette ---------- */
+.hmg {
+  --hmg-bg: var(--color-cream);
+  --hmg-fg: var(--color-ink);
+  --hmg-eyebrow: #5f5a53; /* the sanctioned small-grey literal (design-rules §0.7); design #5C5C5C */
+  --hmg-body: var(--color-ink);
+  --hmg-dot: rgba(0, 0, 0, 0.14);
+  --hmg-glow: 0;
+  background-color: var(--hmg-bg);
+  color: var(--hmg-fg);
+}
+.hmg[data-scheme='dark'] {
+  --hmg-bg: #000;
+  --hmg-fg: #fff;
+  --hmg-eyebrow: #a3a3a3;
+  --hmg-body: #d4d4d4;
+  --hmg-dot: rgba(255, 255, 255, 0.13);
+  --hmg-glow: 1;
+}
+@media (prefers-color-scheme: dark) {
+  .hmg:not([data-scheme='light']) {
+    --hmg-bg: #000;
+    --hmg-fg: #fff;
+    --hmg-eyebrow: #a3a3a3;
+    --hmg-body: #d4d4d4;
+    --hmg-dot: rgba(255, 255, 255, 0.13);
+    --hmg-glow: 1;
+  }
+}
+
+/* buttons keep their live shape and roles (design-rules §0.3); on black the filled one is white */
+.hmg :is(.hmg-cta1, .hmg-cta2) { --ix-ground: var(--hmg-bg); }
+.hmg .hmg-cta1 {
+  background-color: var(--hmg-fg);
+  border-color: var(--hmg-fg);
+  color: var(--hmg-bg);
+  --ix-ledge: var(--hmg-fg);
+}
+.hmg .hmg-cta2 {
+  border-color: var(--hmg-fg);
+  color: var(--hmg-fg);
+  --ix-fill: var(--hmg-fg);
+  --ix-on: var(--hmg-bg);
+}
+.hmg .hmg-cta1:focus-visible,
+.hmg .hmg-cta2:focus-visible { outline-color: var(--hmg-fg); }
+
+/* ---------- layout: phones (the design's 390 column) ---------- */
+.hmg-dots {
+  background-image: radial-gradient(var(--hmg-dot) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(#000 0, #000 300px, transparent 400px);
+  mask-image: linear-gradient(#000 0, #000 300px, transparent 400px);
+}
+.hmg-wrap { padding-top: 1.25rem; padding-bottom: 2rem; }
+.hmg-eyebrow { margin-bottom: 0.875rem; color: var(--hmg-eyebrow); }
+.hmg-fit { container-type: inline-size; }
+.hmg-h1 {
+  --colL: 100cqi;
+  --colR: 100cqi;
+  --capS: 5rem;
+  --capX: 7rem;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+.hmg-left,
+.hmg-right { display: block; }
+.hmg-line { display: block; white-space: nowrap; }
+.hmg-s { font-size: min(var(--capS), calc(var(--colL) / var(--em))); }
+.hmg-r { font-size: min(var(--capS), calc(var(--colR) / var(--em))); }
+.hmg-a { font-size: min(var(--capS), calc(var(--colR) / var(--em))); color: var(--color-ground-accent); }
+.hmg-sunline { font-size: min(var(--capX), calc(var(--colR) / var(--em))); }
+.hmg-body { margin-top: 1.25rem; max-width: 34rem; color: var(--hmg-body); }
+.hmg-ctas { margin-top: 1.25rem; }
+
+/* the O of the sun word: the real letter stays in the text (copy, search, screen readers), unseen */
+.hmg-o { position: relative; display: inline-block; color: transparent; }
+.hmg-o-extra { width: 0.833em; height: 0.7em; }
+.hmg-sunbox {
+  position: absolute;
+  left: 0.044em;
+  top: 0.07em;
+  width: 0.74em;
+  height: 0.74em;
+  z-index: 1;
+}
+.hmg-fx,
+.hmg-fy,
+.hmg-fs { position: absolute; inset: 0; display: block; }
+.hmg-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hmg-bands { fill: var(--color-ground-accent); }
+.hmg-lk,
+.hmg-lr { transform-box: fill-box; }
+.hmg-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0.5em 0.05em rgba(194, 14, 89, 0.38);
+  opacity: var(--hmg-glow);
+}
+
+/* ---------- md: tablets keep the phone stack, larger; paragraph and buttons side by side ---------- */
+@media (min-width: 48rem) {
+  .hmg {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* the 3/7 band (~8.5rem) shows on the first screen (decision 2026-12-17: hero shortened at md+) */
+    min-height: min(calc(100svh - var(--spacing-header) - 8.5rem), 50rem);
+  }
+  .hmg-dots {
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 72% 45%, #000 25%, transparent 85%);
+    mask-image: radial-gradient(ellipse 70% 90% at 72% 45%, #000 25%, transparent 85%);
+  }
+  .hmg-wrap {
+    --g: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--g);
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+  .hmg-eyebrow { grid-column: 1 / -1; margin-bottom: 1.25rem; }
+  .hmg-fit { grid-column: 1 / -1; }
+  .hmg-h1 { --capS: 6.5rem; --capX: 9rem; }
+  .hmg-body { grid-column: 1; margin-top: 2rem; max-width: 30rem; }
+  .hmg-ctas { grid-column: 2; margin-top: 2rem; align-self: start; flex-wrap: wrap; }
+}
+
+/* ---------- lg+: the spread. Statement left (5/12), THEN WE + GR(sun)W. right (7/12), on one baseline ---------- */
+@media (min-width: 64rem) {
+  .hmg-wrap { --g: 3rem; padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  .hmg-h1 {
+    --colL: calc((100cqi - var(--g)) * 5 / 12);
+    --colR: calc((100cqi - var(--g)) * 7 / 12);
+    --capS: 9rem;
+    --capX: 14rem;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--g);
+    align-items: last baseline;
+  }
+}
+
+/* ---------- header fusion (the homepage, while this hero is under the header) ---------- */
+:root:has(main > .hm-hero:first-child > .hmg):not([data-hmg-off]) [data-site-header] {
+  border-bottom-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  [data-site-header] { transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out); }
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-off]) [data-site-header] {
+    background-color: #000;
+    color: #fff;
+    --ix-ground: #000;
+  }
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-off])
+    [data-site-header] :is(a[href='/'], nav[aria-label='Main'] a:not(.ix-lift)) {
+    color: #fff;
+  }
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-off])
+    [data-site-header] button[aria-controls] > span {
+    background-color: #fff;
+  }
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-off])
+    [data-site-header] nav[aria-label='Main'] .ix-lift {
+    background-color: #fff;
+    border-color: #fff;
+    color: #000;
+    --ix-ledge: #fff;
+  }
+}
+
+/* ---------- motion (Main.dc.html) ---------- */
+.hmg-fade {
+  animation: hmgUp 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--t0, 0ms) + var(--hmg-d, 0ms));
+}
+/*
+ * The sun. x, y and scale are three nested spans so x and y can run on different eases (= a curve).
+ * One set of animations for both modes; only their custom properties change, so MergeFly never restarts
+ * an animation (a running animation re-reads var() in its keyframes):
+ * - default (no JS, late hydration, not the first section): offsets 0, scale .354 + fade = spring in place;
+ * - flight (MergeFly measured the header logo): offsets = logo minus O, scale = logo / O, opacity 1.
+ */
+.hmg-fx {
+  animation: hmgFx 1100ms cubic-bezier(0.3, 0, 0.2, 1) both;
+  animation-delay: calc(var(--t0, 0ms) + 900ms);
+}
+.hmg-fy {
+  animation: hmgFy 1100ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+  animation-delay: calc(var(--t0, 0ms) + 900ms);
+}
+.hmg-fs {
+  animation: hmgFs 1350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--t0, 0ms) + 900ms);
+}
+/* hidden until take-off (the flight's start frame sits on the header logo, which is still showing) */
+.hmg-sunbox {
+  visibility: hidden;
+  animation: hmgShow 1ms forwards;
+  animation-delay: calc(var(--t0, 0ms) + 900ms);
+}
+/* band snap */
+.hmg-lk {
+  animation: hmgLk 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--t0, 0ms) + 1950ms);
+}
+.hmg-lr {
+  animation: hmgLr 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--t0, 0ms) + 2000ms);
+}
+.hmg-glow {
+  animation: hmgGlow 1400ms ease-out both;
+  animation-delay: calc(var(--t0, 0ms) + 2000ms);
+}
+/* while the sun leaves the header it has to pass over it: the header drops under the hero copy (z-10) */
+:root[data-hmg-fly] [data-site-header] {
+  z-index: 5;
+}
+
+@keyframes hmgUp { from { transform: translateY(22px); opacity: 0; } }
+@keyframes hmgFx { from { transform: translateX(var(--hmg-fx, 0px)); } }
+@keyframes hmgFy { from { transform: translateY(var(--hmg-fy, 0px)); } }
+@keyframes hmgFs { from { transform: scale(var(--hmg-fs, 0.354)); opacity: var(--hmg-o, 0); } 40% { opacity: 1; } }
+@keyframes hmgLk { from { transform: translateX(-9%); } }
+@keyframes hmgLr { from { transform: translateX(9%); } }
+@keyframes hmgGlow { from { opacity: 0; } }
+@keyframes hmgShow { from, to { visibility: visible; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hmg :is(.hmg-fade, .hmg-sunbox, .hmg-fx, .hmg-fy, .hmg-fs, .hmg-lk, .hmg-lr, .hmg-glow),
+  .hmg.hmg {
+    animation: none !important;
+  }
+  .hmg .hmg-sunbox { visibility: visible; }
+}
