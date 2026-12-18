@@ -1,11 +1,12 @@
 import config from '@payload-config'
+import { getImageProps } from 'next/image'
 import { getPayload } from 'payload'
 import React from 'react'
 
 import type { BlockData } from '@/blocks/types'
-import { Container, HEAD_GAP, Media, Section, SectionHead } from '@/components/ui'
+import { Container, HEAD_GAP, Section, SectionHead } from '@/components/ui'
 import { cx } from '@/lib/cx'
-import type { Client } from '@/payload-types'
+import type { Client, Media as MediaDoc } from '@/payload-types'
 
 import '@/components/night/night.css'
 import './stack.css'
@@ -55,6 +56,60 @@ export async function ProofStack({
 
 const shotOf = (m: Client['storeShotDesktop']) => (m && typeof m === 'object' && m.url ? m : null)
 
+/** Payload's upload URLs are absolute (serverURL); next/image's localPatterns want the path (as in Media.tsx). */
+const localPath = (url: string): string => {
+  if (url.startsWith('/')) return url
+  try {
+    const u = new URL(url)
+    return `${u.pathname}${u.search}`
+  } catch {
+    return url
+  }
+}
+
+/**
+ * The screenshot, art-directed (next/image getImageProps + <picture>, the Next docs' "Art Direction"
+ * pattern): the phone shot below md, the desktop shot from md, ONE <img>, so a browser downloads only
+ * the one it shows. Either stands in for the other when it is missing. The first card's is eager: at
+ * several widths it is the page's LCP image (QA 2026-12-18); every other card stays lazy.
+ */
+function Shot({ desktop, mobile, eager }: { desktop: MediaDoc | null; mobile: MediaDoc | null; eager: boolean }) {
+  const wide = desktop ?? mobile
+  const narrow = mobile ?? desktop
+  if (!wide || !narrow || !wide.url || !narrow.url) return null
+  const loading = eager ? 'eager' : 'lazy'
+  const alt = wide.alt ?? ''
+  const {
+    props: { srcSet: wideSet, sizes: wideSizes },
+  } = getImageProps({
+    src: localPath(wide.url),
+    alt,
+    width: wide.width ?? 1440,
+    height: wide.height ?? 900,
+    sizes: '(min-width: 1200px) 760px, 66vw',
+    loading,
+  })
+  const {
+    props: { srcSet: narrowSet, ...img },
+  } = getImageProps({
+    src: localPath(narrow.url),
+    alt,
+    width: narrow.width ?? 780,
+    height: narrow.height ?? 1688,
+    sizes: '100vw',
+    loading,
+    fetchPriority: eager ? 'high' : undefined,
+  })
+  return (
+    <picture>
+      <source media="(min-width: 48rem)" srcSet={wideSet} sizes={wideSizes} />
+      <source srcSet={narrowSet} sizes={img.sizes} />
+      {/* alt comes from the media doc (required on upload) */}
+      <img {...img} alt={alt} className="pst-img" />
+    </picture>
+  )
+}
+
 function StoreCard({ client, index, total, linkLabel }: { client: Client; index: number; total: number; linkLabel?: string }) {
   const href = client.website?.trim()
   const url = href && /^https:\/\//i.test(href) ? href : null
@@ -87,9 +142,7 @@ function StoreCard({ client, index, total, linkLabel }: { client: Client; index:
         </div>
         {hasShot ? (
           <div className="pst-shot">
-            {/* phone shot below md, desktop shot from md; either stands in for the other when it is missing */}
-            <Media resource={mobile ?? desktop} fill sizes="100vw" className="pst-img md:hidden" />
-            <Media resource={desktop ?? mobile} fill sizes="(min-width: 1200px) 760px, 66vw" className="pst-img hidden md:block" />
+            <Shot desktop={desktop} mobile={mobile} eager={index === 0} />
           </div>
         ) : null}
       </article>

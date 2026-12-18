@@ -7,6 +7,8 @@ const BACK_AT = 1400
 const BACK_FOR = 600
 /** too close to take-off to start a flight without a visible jump */
 const MARGIN = 120
+/** the header logo hides this much before the sun appears on top of it (two frames) */
+const LEAD = 34
 
 /**
  * Client island of the merge hero (MergeHero.tsx). Client only because both jobs need the live layout:
@@ -80,17 +82,25 @@ export function MergeFly() {
       const start = Number(anim.startTime ?? NaN)
       const delay = Number(anim.effect?.getTiming().delay ?? NaN)
       const now = Number(document.timeline.currentTime ?? NaN)
-      const takeoff = start + delay
+      let takeoff = start + delay
       if (!live || !Number.isFinite(takeoff) || !Number.isFinite(now) || now > takeoff - MARGIN) return
       const from = mark.getBoundingClientRect()
       const to = box.getBoundingClientRect()
       if (to.width <= 0 || from.width <= 0) return
-      const dx = from.left + from.width / 2 - (to.left + to.width / 2)
-      // the intro carries the copy column up (heroMotion.css hmCarry) and is done by take-off: measure
-      // against the O's resting position, not where the carry has it right now
-      const carry = hero.querySelector<HTMLElement>('.hm-copy')
-      const lift = carry ? new DOMMatrixReadOnly(getComputedStyle(carry).transform).m42 : 0
-      const dy = from.top + from.height / 2 - (to.top - lift + to.height / 2)
+      // Measure against the O's resting position: at hydration the intro carry (heroMotion.css hmCarry)
+      // and the line fade-up (hmgUp, 22px) may still be offsetting it, and both have settled by take-off.
+      let restX = 0
+      let restY = 0
+      for (let el = box.parentElement; el && el !== hero; el = el.parentElement) {
+        const t = getComputedStyle(el).transform
+        if (t && t !== 'none') {
+          const m = new DOMMatrixReadOnly(t)
+          restX += m.m41
+          restY += m.m42
+        }
+      }
+      const dx = from.left + from.width / 2 - (to.left - restX + to.width / 2)
+      const dy = from.top + from.height / 2 - (to.top - restY + to.height / 2)
       if (Math.abs(dy) > window.innerHeight * 1.2) return
       // already scrolled past the hero: no flight, the sun springs in place and the logo stays
       const gone = () => hero.getBoundingClientRect().bottom < (header?.offsetHeight ?? 0)
@@ -102,15 +112,15 @@ export function MergeFly() {
       hero.style.setProperty('--hmg-o', '1')
 
       // the logo is the take-off point: gone from take-off until the sun has landed, then fades back
-      const total = BACK_AT + BACK_FOR
+      // (it goes LEAD ms early, so no frame ever shows the logo and the sun together)
+      const total = LEAD + BACK_AT + BACK_FOR
       const hide = mark.animate(
-        [{ opacity: 0 }, { opacity: 0, offset: BACK_AT / total }, { opacity: 1 }],
+        [{ opacity: 0 }, { opacity: 0, offset: (LEAD + BACK_AT) / total }, { opacity: 1 }],
         { duration: total, easing: 'linear' },
       )
-      hide.startTime = takeoff
+      hide.startTime = takeoff - LEAD
       // the sun passes over the header: the header drops under the hero copy for the flight only
       root.setAttribute('data-hmg-fly', '')
-      const done = window.setTimeout(() => root.removeAttribute('data-hmg-fly'), takeoff + 1400 - now)
       const cancel = () => {
         hide.cancel()
         for (const p of vars) hero.style.removeProperty(p)
@@ -121,10 +131,28 @@ export function MergeFly() {
         if (Number(document.timeline.currentTime ?? 0) < takeoff && gone()) cancel()
       }
       window.addEventListener('scroll', onScroll, { passive: true })
-      const unlisten = window.setTimeout(() => window.removeEventListener('scroll', onScroll), takeoff + 1400 - now)
+      // Keep the logo's clock on the sun's until landing: if the browser restarts the hero's CSS
+      // animations (a late stylesheet re-resolving them), take-off moves and the logo must move with it,
+      // or the logo shows again while the sun still sits on top of it.
+      let current: Animation = anim
+      let frame = 0
+      const watch = () => {
+        const a = scaler.getAnimations()[0]
+        if (a && a !== current && a.startTime != null) {
+          current = a
+          takeoff = Number(a.startTime) + Number(a.effect?.getTiming().delay ?? 0)
+          hide.startTime = takeoff - LEAD
+        }
+        if (Number(document.timeline.currentTime ?? 0) > takeoff + 1400) {
+          root.removeAttribute('data-hmg-fly')
+          window.removeEventListener('scroll', onScroll)
+          return
+        }
+        frame = requestAnimationFrame(watch)
+      }
+      frame = requestAnimationFrame(watch)
       cleanup.push(() => {
-        window.clearTimeout(done)
-        window.clearTimeout(unlisten)
+        cancelAnimationFrame(frame)
         window.removeEventListener('scroll', onScroll)
         root.removeAttribute('data-hmg-fly')
         cancel()

@@ -169,24 +169,29 @@
  * an animation (a running animation re-reads var() in its keyframes):
  * - default (no JS, late hydration, not the first section): offsets 0, scale .354 + fade = spring in place;
  * - flight (MergeFly measured the header logo): offsets = logo minus O, scale = logo / O, opacity 1.
+ * Path (critic rule 5 + QA, 2026-12-18, every width): the O sits low and right of the header logo, so
+ * the sun drops first and crosses later (y fast-out, x ease-in-out), and its scale rides the y ease: it
+ * is still logo-sized while it leaves the header row, so it never rises above the logo, is never clipped
+ * by the viewport top and never passes over the wordmark or the nav. The spring is a short settle after
+ * landing. (Main.dc.html's phone path, x fast + spring in flight, grew the sun inside the header row.)
  */
 .hmg-fx {
-  animation: hmgFx 1100ms cubic-bezier(0.3, 0, 0.2, 1) both;
+  animation: hmgFx 1100ms cubic-bezier(0.45, 0, 0.55, 1) both;
   animation-delay: calc(var(--t0, 0ms) + 900ms);
 }
 .hmg-fy {
-  animation: hmgFy 1100ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+  animation: hmgFy 1100ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
   animation-delay: calc(var(--t0, 0ms) + 900ms);
 }
 .hmg-fs {
-  animation: hmgFs 1350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(var(--t0, 0ms) + 900ms);
-}
-/* hidden until take-off (the flight's start frame sits on the header logo, which is still showing) */
-.hmg-sunbox {
+  /* hidden until take-off, and shown BY this animation (fill forwards, keyframes visible): one clock for
+     "the sun is there", the one MergeFly times the header logo against (QA 2026-12-18: a separate
+     show animation could drift from it when the browser restarted one but not the other) */
   visibility: hidden;
-  animation: hmgShow 1ms forwards;
-  animation-delay: calc(var(--t0, 0ms) + 900ms);
+  animation:
+    hmgFs 1100ms cubic-bezier(0.2, 0.6, 0.35, 1) forwards,
+    hmgSettle 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation-delay: calc(var(--t0, 0ms) + 900ms), calc(var(--t0, 0ms) + 2000ms);
 }
 /* band snap */
 .hmg-lk {
@@ -202,22 +207,13 @@
   animation-delay: calc(var(--t0, 0ms) + 2000ms);
 }
 /*
- * md+ flight (critic rule 5, 2026-12-18). The phone path above is Main.dc.html's; on wider screens the
- * O sits under the nav, so the sun must not travel along the header row. Here it drops first and
- * crosses later (y fast-out, x ease-in-out), its scale rides the y ease (logo-sized while still in the
- * header row, growing as it descends: never clipped by the viewport top, never over the nav), and the
- * spring is a short settle after landing instead of an overshoot in flight.
+ * The flight path (critic rule 5 + QA 2026-12-18, every width). The O sits low and to the right of the
+ * header logo, so the sun drops first and crosses later (y fast-out, x ease-in-out); its scale rides the
+ * y ease, so it is still logo-sized while it leaves the header row and grows as it descends: it never
+ * rises above the logo, is never clipped by the viewport top and never passes over the wordmark or the
+ * nav. The spring is a short settle after landing. (The design's phone path, x fast + spring in flight,
+ * grew the sun inside the header row: clipped at the top and over the DUHA MEDIA wordmark.)
  */
-@media (min-width: 48rem) {
-  .hmg-fx { animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
-  .hmg-fy { animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
-  .hmg-fs {
-    animation:
-      hmgFs 1100ms cubic-bezier(0.2, 0.6, 0.35, 1) both,
-      hmgSettle 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    animation-delay: calc(var(--t0, 0ms) + 900ms), calc(var(--t0, 0ms) + 2000ms);
-  }
-}
 /* while the sun leaves the header it has to pass over it: the header drops under the hero copy (z-10) */
 :root[data-hmg-fly] [data-site-header] {
   z-index: 5;
@@ -226,17 +222,20 @@
 @keyframes hmgUp { from { transform: translateY(22px); opacity: 0; } }
 @keyframes hmgFx { from { transform: translateX(var(--hmg-fx, 0px)); } }
 @keyframes hmgFy { from { transform: translateY(var(--hmg-fy, 0px)); } }
-@keyframes hmgFs { from { transform: scale(var(--hmg-fs, 0.354)); opacity: var(--hmg-o, 0); } 40% { opacity: 1; } }
+@keyframes hmgFs {
+  from { transform: scale(var(--hmg-fs, 0.354)); opacity: var(--hmg-o, 0); visibility: visible; }
+  40% { opacity: 1; }
+  to { visibility: visible; }
+}
 @keyframes hmgLk { from { transform: translateX(-9%); } }
 @keyframes hmgLr { from { transform: translateX(9%); } }
 @keyframes hmgGlow { from { opacity: 0; } }
-@keyframes hmgShow { from, to { visibility: visible; } }
 @keyframes hmgSettle { 40% { transform: scale(1.06); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hmg :is(.hmg-fade, .hmg-sunbox, .hmg-fx, .hmg-fy, .hmg-fs, .hmg-lk, .hmg-lr, .hmg-glow),
+  .hmg :is(.hmg-fade, .hmg-fx, .hmg-fy, .hmg-fs, .hmg-lk, .hmg-lr, .hmg-glow),
   .hmg.hmg {
     animation: none !important;
   }
-  .hmg .hmg-sunbox { visibility: visible; }
+  .hmg .hmg-fs { visibility: visible; }
 }
