@@ -59,8 +59,8 @@ export function FullBleedSunHero({
   const proof = proofLine?.trim()
   const micro = verticalMicrocopy?.trim()
   const hasAccent = Boolean(accentPhrase?.trim())
-  // "Accent on its own line": own line at every width. "Accent in wine, inline": inline on phones and
-  // tablets, its own line from lg, where the centred two-line headline carries the screen.
+  // Either accent checkbox puts the wine accent on its own line at every width in this style (critic pass
+  // 2026-12-18): the centred headline reads as statement + accent line.
   const accentBreak = hasAccent && (accentLine === true || accentWine === true)
 
   // Load-in regiment (heroMotion.css), same slot order as the standard hero.
@@ -89,7 +89,7 @@ export function FullBleedSunHero({
         {micro ? (
           <span
             aria-hidden="true"
-            className="hm-side pointer-events-none absolute top-[38%] left-6 z-10 hidden origin-top-left whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.2em] text-gray-warm lg:block lg:[transform:rotate(-90deg)_translateX(-50%)_translateY(-100%)]"
+            className="hm-side hfs-side pointer-events-none absolute left-6 z-10 hidden origin-top-left whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.2em] text-gray-warm lg:block"
           >
             {micro}
           </span>
@@ -108,7 +108,7 @@ export function FullBleedSunHero({
             level={1}
             as="h1"
             words
-            className={cx('hfs-h1 mx-auto mt-4 md:mt-5 md:max-w-[16ch] lg:max-w-none', accentLine !== true && 'max-lg:[&_br]:hidden')}
+            className={cx('hfs-h1 mx-auto mt-4 md:mt-5 lg:max-w-none', !accentBreak && 'md:max-w-[16ch]')}
           />
           {badgeText ? (
             <div className="hm-enter mt-4.5 md:mt-5.5" style={badgeSlot}>
