@@ -4,8 +4,8 @@
  * spread is ours (no desktop design), in the same lockup language.
  *
  * Palette: the white version uses the site tokens. The black version is "true black" by the human's
- * order (2026-12-18); its greys are the design's literals (#000 ground, #A3A3A3 eyebrow, #D4D4D4 body)
- * and live only in this file, scoped to this hero and to the header while fused into it.
+ * order (2026-12-18) and reads the night palette (src/components/night/night.css, declared once for
+ * the hero, the band under it, the stack, the header and the splash).
  * Motion: Main.dc.html verbatim (durations, eases, delays), offset by the hero's --t0 (intro hand-off,
  * heroMotion.css). Calm by order: fade-up lines, the sun's flight + spring, the band snap. No blur.
  */
@@ -22,20 +22,20 @@
   color: var(--hmg-fg);
 }
 .hmg[data-scheme='dark'] {
-  --hmg-bg: #000;
-  --hmg-fg: #fff;
-  --hmg-eyebrow: #a3a3a3;
-  --hmg-body: #d4d4d4;
-  --hmg-dot: rgba(255, 255, 255, 0.13);
+  --hmg-bg: var(--night-bg);
+  --hmg-fg: var(--night-fg);
+  --hmg-eyebrow: var(--night-quiet);
+  --hmg-body: var(--night-body);
+  --hmg-dot: var(--night-dot);
   --hmg-glow: 1;
 }
 @media (prefers-color-scheme: dark) {
   .hmg:not([data-scheme='light']) {
-    --hmg-bg: #000;
-    --hmg-fg: #fff;
-    --hmg-eyebrow: #a3a3a3;
-    --hmg-body: #d4d4d4;
-    --hmg-dot: rgba(255, 255, 255, 0.13);
+    --hmg-bg: var(--night-bg);
+    --hmg-fg: var(--night-fg);
+    --hmg-eyebrow: var(--night-quiet);
+    --hmg-body: var(--night-body);
+    --hmg-dot: var(--night-dot);
     --hmg-glow: 1;
   }
 }
@@ -141,7 +141,9 @@
 
 /* ---------- lg+: the spread. Statement left (5/12), THEN WE + GR(sun)W. right (7/12), on one baseline ---------- */
 @media (min-width: 64rem) {
-  .hmg-wrap { --g: 3rem; padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  /* sized by its content + the standard section padding (96/96), not centred in a min-height (critic P2-b) */
+  .hmg { min-height: 0; display: block; }
+  .hmg-wrap { --g: 3rem; padding-top: var(--spacing-section); padding-bottom: var(--spacing-section); }
   .hmg-h1 {
     --colL: calc((100cqi - var(--g)) * 5 / 12);
     --colR: calc((100cqi - var(--g)) * 7 / 12);
@@ -154,33 +156,7 @@
   }
 }
 
-/* ---------- header fusion (the homepage, while this hero is under the header) ---------- */
-:root:has(main > .hm-hero:first-child > .hmg):not([data-hmg-off]) [data-site-header] {
-  border-bottom-color: transparent;
-}
-@media (prefers-color-scheme: dark) {
-  [data-site-header] { transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out); }
-  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-off]) [data-site-header] {
-    background-color: #000;
-    color: #fff;
-    --ix-ground: #000;
-  }
-  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-off])
-    [data-site-header] :is(a[href='/'], nav[aria-label='Main'] a:not(.ix-lift)) {
-    color: #fff;
-  }
-  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-off])
-    [data-site-header] button[aria-controls] > span {
-    background-color: #fff;
-  }
-  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-off])
-    [data-site-header] nav[aria-label='Main'] .ix-lift {
-    background-color: #fff;
-    border-color: #fff;
-    color: #000;
-    --ix-ledge: #fff;
-  }
-}
+/* header fusion and the rest of the night run: src/components/night/night.css */
 
 /* ---------- motion (Main.dc.html) ---------- */
 .hmg-fade {
@@ -225,6 +201,23 @@
   animation: hmgGlow 1400ms ease-out both;
   animation-delay: calc(var(--t0, 0ms) + 2000ms);
 }
+/*
+ * md+ flight (critic rule 5, 2026-12-18). The phone path above is Main.dc.html's; on wider screens the
+ * O sits under the nav, so the sun must not travel along the header row. Here it drops first and
+ * crosses later (y fast-out, x ease-in-out), its scale rides the y ease (logo-sized while still in the
+ * header row, growing as it descends: never clipped by the viewport top, never over the nav), and the
+ * spring is a short settle after landing instead of an overshoot in flight.
+ */
+@media (min-width: 48rem) {
+  .hmg-fx { animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  .hmg-fy { animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+  .hmg-fs {
+    animation:
+      hmgFs 1100ms cubic-bezier(0.2, 0.6, 0.35, 1) both,
+      hmgSettle 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation-delay: calc(var(--t0, 0ms) + 900ms), calc(var(--t0, 0ms) + 2000ms);
+  }
+}
 /* while the sun leaves the header it has to pass over it: the header drops under the hero copy (z-10) */
 :root[data-hmg-fly] [data-site-header] {
   z-index: 5;
@@ -238,6 +231,7 @@
 @keyframes hmgLr { from { transform: translateX(9%); } }
 @keyframes hmgGlow { from { opacity: 0; } }
 @keyframes hmgShow { from, to { visibility: visible; } }
+@keyframes hmgSettle { 40% { transform: scale(1.06); } }
 
 @media (prefers-reduced-motion: reduce) {
   .hmg :is(.hmg-fade, .hmg-sunbox, .hmg-fx, .hmg-fy, .hmg-fs, .hmg-lk, .hmg-lr, .hmg-glow),

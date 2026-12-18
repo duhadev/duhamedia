@@ -187,7 +187,7 @@ async function ProofCapacity({
   const both = Boolean(cap && clients.length)
 
   return (
-    <Section tone="grey" pad="none">
+    <Section tone="grey" pad="none" className="pcap">
       <Container className={cx('flex flex-col py-6 md:py-9.5', both ? 'gap-4 md:grid md:grid-cols-2 md:gap-0' : 'items-center md:items-center')}>
         {cap ? (
           <CapacityLine
@@ -201,7 +201,7 @@ async function ProofCapacity({
         {clients.length ? (
           <div
             className={cx(
-              'flex items-baseline justify-between gap-4',
+              'pcap-names flex items-baseline justify-between gap-4',
               cap ? 'border-t border-divider pt-3.5 md:flex-col md:items-start md:justify-center md:gap-1.5 md:self-stretch md:border-t-0 md:border-l md:pt-0 md:pl-12' : 'md:flex-col md:items-center md:gap-1.5',
             )}
           >
@@ -216,7 +216,7 @@ async function ProofCapacity({
                     {c.logo && typeof c.logo === 'object' ? (
                       <Media resource={c.logo} alt={c.name} className={cx('h-6 w-auto max-w-36 object-contain opacity-60 grayscale', LIFT)} />
                     ) : (
-                      <span className={cx('whitespace-nowrap font-display text-[1.125rem] uppercase tracking-[0.02em] text-ink/60 md:text-[1.5rem]', LIFT_TEXT)}>
+                      <span className={cx('pcap-name whitespace-nowrap font-display text-[1.125rem] uppercase tracking-[0.02em] text-ink/60 md:text-[1.5rem]', LIFT_TEXT)}>
                         {c.name}
                       </span>
                     )}
@@ -281,7 +281,7 @@ function CapacityLine({
     >
       <p id={`${uid}-n`} className="m-0 font-display text-[2.75rem] leading-none whitespace-nowrap md:text-[3.5rem]">
         <span className="text-ground-accent">{lead}</span>
-        {rest ? <span className="text-ink">{rest}</span> : null}
+        {rest ? <span className="pcap-rest text-ink">{rest}</span> : null}
       </p>
       <div>
         {label ? (
@@ -289,7 +289,7 @@ function CapacityLine({
             {label}
           </p>
         ) : null}
-        <p id={`${uid}-r`} className="m-0 mt-1 text-[0.8125rem] leading-[1.4] text-gray-warm md:text-[0.875rem] md:leading-[1.45]">
+        <p id={`${uid}-r`} className="pcap-reason m-0 mt-1 text-[0.8125rem] leading-[1.4] text-gray-warm md:text-[0.875rem] md:leading-[1.45]">
           {reason}
         </p>
       </div>

@@ -19,9 +19,12 @@ const MARGIN = 120
  *    so a late hydration or a hero lower on the page never jumps. The header logo is hidden from take-off
  *    until the sun has landed (Web Animations, timed on the same document timeline).
  *    `prefers-reduced-motion`: nothing is measured, the CSS shows the settled frame.
- * 2. Header fusion. mergeHero.css paints the header in the hero's ground whenever this hero is the first
- *    section of the page (a `:has()` rule, so it is right before hydration too); once the hero has
- *    scrolled out from under the header, `<html data-hmg-off>` hands the header back to the site style.
+ *    Already scrolled past the hero (before or during the wait): no flight, the logo stays.
+ * 2. Header fusion. night.css paints the header in the hero's ground whenever this hero is the first
+ *    section of the page (a `:has()` rule, so it is right before hydration too). Once the hero has
+ *    scrolled out from under the header, `<html data-hmg-off>` hands the light header back; in dark mode
+ *    the header stays black until the whole night run (hero, 3/7 band, stacked cards) has gone
+ *    (`<html data-hmg-night-off>`).
  */
 export function MergeFly() {
   const ref = useRef<HTMLSpanElement>(null)
@@ -39,14 +42,30 @@ export function MergeFly() {
     })
 
     if (first && header) {
+      // the night run (night.css): this hero, then the 3/7 band and the stacked cards when they follow it
+      const top = hero.parentElement
+      const run: Element[] = [hero]
+      let next = top?.nextElementSibling ?? null
+      if (next?.matches('.pcap')) {
+        run.push(next)
+        next = next.nextElementSibling
+      }
+      if (next?.matches('.pst')) run.push(next)
+      const seen = new Map<Element, boolean>()
       const io = new IntersectionObserver(
-        ([entry]) => root.toggleAttribute('data-hmg-off', !entry.isIntersecting),
+        (entries) => {
+          for (const e of entries) seen.set(e.target, e.isIntersecting)
+          // light: the header is fused into the hero only; dark: into the whole run
+          root.toggleAttribute('data-hmg-off', !seen.get(hero))
+          root.toggleAttribute('data-hmg-night-off', !run.some((el) => seen.get(el)))
+        },
         { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` },
       )
-      io.observe(hero)
+      run.forEach((el) => io.observe(el))
       cleanup.push(() => {
         io.disconnect()
         root.removeAttribute('data-hmg-off')
+        root.removeAttribute('data-hmg-night-off')
       })
     }
 
@@ -73,6 +92,10 @@ export function MergeFly() {
       const lift = carry ? new DOMMatrixReadOnly(getComputedStyle(carry).transform).m42 : 0
       const dy = from.top + from.height / 2 - (to.top - lift + to.height / 2)
       if (Math.abs(dy) > window.innerHeight * 1.2) return
+      // already scrolled past the hero: no flight, the sun springs in place and the logo stays
+      const gone = () => hero.getBoundingClientRect().bottom < (header?.offsetHeight ?? 0)
+      if (gone()) return
+      const vars = ['--hmg-fx', '--hmg-fy', '--hmg-fs', '--hmg-o']
       hero.style.setProperty('--hmg-fx', `${Math.round(dx)}px`)
       hero.style.setProperty('--hmg-fy', `${Math.round(dy)}px`)
       hero.style.setProperty('--hmg-fs', (from.width / to.width).toFixed(3))
@@ -88,14 +111,23 @@ export function MergeFly() {
       // the sun passes over the header: the header drops under the hero copy for the flight only
       root.setAttribute('data-hmg-fly', '')
       const done = window.setTimeout(() => root.removeAttribute('data-hmg-fly'), takeoff + 1400 - now)
-      const off = () => root.removeAttribute('data-hmg-fly')
-      window.addEventListener('scroll', off, { once: true, passive: true })
+      const cancel = () => {
+        hide.cancel()
+        for (const p of vars) hero.style.removeProperty(p)
+      }
+      const onScroll = () => {
+        root.removeAttribute('data-hmg-fly')
+        // scrolled past the hero before take-off: drop the flight (the sun is still hidden, nothing jumps)
+        if (Number(document.timeline.currentTime ?? 0) < takeoff && gone()) cancel()
+      }
+      window.addEventListener('scroll', onScroll, { passive: true })
+      const unlisten = window.setTimeout(() => window.removeEventListener('scroll', onScroll), takeoff + 1400 - now)
       cleanup.push(() => {
         window.clearTimeout(done)
-        window.removeEventListener('scroll', off)
-        hide.cancel()
-        off()
-        for (const p of ['--hmg-fx', '--hmg-fy', '--hmg-fs', '--hmg-o']) hero.style.removeProperty(p)
+        window.clearTimeout(unlisten)
+        window.removeEventListener('scroll', onScroll)
+        root.removeAttribute('data-hmg-fly')
+        cancel()
       })
     })
 

@@ -7,6 +7,7 @@ import { Container, HEAD_GAP, Media, Section, SectionHead } from '@/components/u
 import { cx } from '@/lib/cx'
 import type { Client } from '@/payload-types'
 
+import '@/components/night/night.css'
 import './stack.css'
 
 /**
@@ -57,7 +58,7 @@ const shotOf = (m: Client['storeShotDesktop']) => (m && typeof m === 'object' &&
 function StoreCard({ client, index, total, linkLabel }: { client: Client; index: number; total: number; linkLabel?: string }) {
   const href = client.website?.trim()
   const url = href && /^https:\/\//i.test(href) ? href : null
-  const domain = url ? new URL(url).hostname.replace(/^www\./, '') : null
+  const domain = url ? new URL(url).hostname.replace(/^www\./, '').toLowerCase() : null
   const desktop = shotOf(client.storeShotDesktop)
   const mobile = shotOf(client.storeShotMobile)
   const hasShot = Boolean(desktop || mobile)
@@ -67,20 +68,22 @@ function StoreCard({ client, index, total, linkLabel }: { client: Client; index:
     <li className={cx('pst-card', !hasShot && 'pst-card-bare')} style={{ '--i': index } as React.CSSProperties}>
       <article className="pst-in" aria-label={client.name}>
         <div className="pst-meta">
-          <p className="pst-kicker m-0">
+          <p className="pst-kicker t-meta m-0">
             {num}
             {domain ? <span> · {domain}</span> : null}
           </p>
-          <h3 className="pst-name m-0 font-display font-normal uppercase">{client.name}</h3>
-          {url ? (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="pst-link">
-              <span>{linkLabel || domain}</span>
-              <span className="sr-only"> ({client.name}, opens in a new tab)</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" className="pst-arrow ix-arrow-ne">
-                <path d="M7 17 17 7M8 7h9v9" />
-              </svg>
-            </a>
-          ) : null}
+          <div className="pst-foot">
+            <h3 className="pst-name m-0 font-display font-normal uppercase">{client.name}</h3>
+            {url ? (
+              <a href={url} target="_blank" rel="noopener noreferrer" className="pst-link">
+                <span>{linkLabel || domain}</span>
+                <span className="sr-only"> ({client.name}, opens in a new tab)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" className="pst-arrow ix-arrow-ne">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
+            ) : null}
+          </div>
         </div>
         {hasShot ? (
           <div className="pst-shot">

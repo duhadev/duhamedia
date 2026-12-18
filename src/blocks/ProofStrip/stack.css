@@ -1,13 +1,13 @@
 /*
  * ProofStrip `stack` (Stack.tsx). Ported from design-reference/home-merge-2026-12-18/N7Stack.dc.html,
  * cards 2-4 (390 build): sticky cards 24px radius, 24px padding, 10px peek step, 40px apart, a flat
- * 14px-radius screen, mono number, Archivo name, the bold link with the wine up-right arrow. The md+
+ * 14px-radius screen, the number (t-meta here, critic rule 3), Archivo name, the bold link with the wine up-right arrow. The md+
  * layout is ours (no desktop design): a wide card, name/link column left, the desktop screenshot right.
  *
  * Grounds: black (N7's palette: #000 ground, #141414 card, white/16 hairline, #262626 screen, #A3A3A3
  * kicker) under prefers-color-scheme: dark, matching the merge hero; otherwise the section's own
  * alternating ground with the opposite ground as the card and a hairline (design-rules §4/§5).
- * The dark literals live only here, like the merge hero's.
+ * The dark values are the night palette (src/components/night/night.css), shared with the hero.
  */
 .pst {
   --pst-bg: var(--section-ground, var(--color-cream));
@@ -21,12 +21,12 @@
 }
 @media (prefers-color-scheme: dark) {
   .pst {
-    --pst-bg: #000;
-    --pst-fg: #fff;
-    --pst-card: #141414;
-    --pst-edge: rgba(255, 255, 255, 0.16);
-    --pst-screen: #262626;
-    --pst-kicker: #a3a3a3;
+    --pst-bg: var(--night-bg);
+    --pst-fg: var(--night-fg);
+    --pst-card: var(--night-card);
+    --pst-edge: var(--night-edge);
+    --pst-screen: var(--night-screen);
+    --pst-kicker: var(--night-quiet);
     --pst-dim: 0.4;
   }
 }
@@ -57,13 +57,10 @@
 .pst-card-bare { position: static; }
 .pst-card-bare .pst-in { height: auto; }
 /* a name card is short: it does not stick or get pushed, it is a plain list row */
-.pst-meta { display: flex; flex-direction: column; gap: 0.375rem; }
-.pst-kicker {
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--pst-kicker);
-}
+.pst-meta { display: flex; flex-direction: column; gap: 0.375rem; container-type: inline-size; }
+.pst-foot { display: flex; flex-direction: column; gap: 0.375rem; }
+/* t-meta (the site's small label), domain lowercase; one line at every width (design-rules rule 3) */
+.pst-kicker { color: var(--pst-kicker); white-space: nowrap; }
 .pst-name {
   font-size: 2.5rem;
   line-height: 0.95;
@@ -105,13 +102,17 @@
     height: auto;
     padding: 2rem;
   }
-  .pst-meta { gap: 0.625rem; padding-top: 0.25rem; }
-  .pst-name { font-size: clamp(2.5rem, 4.4vw, 3.75rem); }
-  .pst-link { margin-top: 0.25rem; font-size: 1rem; }
+  /* the meta column runs the screenshot's full height: number on top, name + link on its bottom edge */
+  .pst-meta { justify-content: space-between; gap: 1.5rem; }
+  .pst-foot { gap: 0.625rem; }
+  /* ~4.5rem at 1440, never wider than the column (5.3em = the longest store word, e.g. SAFFRON) */
+  .pst-name { font-size: clamp(2.5rem, min(5vw, calc(100cqi / 5.3)), 4.5rem); }
+  .pst-link { font-size: 1rem; }
   /* the desktop shot at its own 16:10, capped so a card always fits under the header */
   .pst-shot { aspect-ratio: 16 / 10; max-height: calc(100svh - var(--hdr) - 7rem); align-self: start; }
   .pst-card-bare .pst-in { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  .pst-card-bare .pst-meta { display: contents; }
+  .pst-card-bare .pst-meta,
+  .pst-card-bare .pst-foot { display: contents; }
   .pst-card-bare .pst-kicker { grid-column: 1 / -1; }
   .pst-card-bare .pst-link { grid-column: 2; grid-row: 2; margin: 0; }
 }

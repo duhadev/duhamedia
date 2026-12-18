@@ -7,6 +7,7 @@ import { cx } from '@/lib/cx'
 import { HeroMotion } from './HeroMotion'
 import { MergeFly } from './MergeFly'
 import { mergeLockup, type MergeLine } from './mergeLines'
+import '@/components/night/night.css'
 import './mergeHero.css'
 
 export type MergeScheme = 'dark' | 'light'
