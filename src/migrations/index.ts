@@ -55,7 +55,7 @@ import * as migration_20261109_150019_home_b_schema from './20261109_150019_home
 import * as migration_20261109_151000_home_b from './20261109_151000_home_b';
 import * as migration_20261109_163910_admin_wording_defaults from './20261109_163910_admin_wording_defaults';
 import * as migration_20261110_025312_service_pages_schema from './20261110_025312_service_pages_schema';
-import * as migration_20261110_030000_service_pages from './20261110_030000_service_pages';
+import * as migration_20261218_152100_service_pages from './20261218_152100_service_pages';
 import * as migration_20261217_210222_hero_style from './20261217_210222_hero_style';
 import * as migration_20261218_152035_home_merge_schema from './20261218_152035_home_merge_schema';
 import * as migration_20261218_153000_home_merge from './20261218_153000_home_merge';
@@ -347,11 +347,6 @@ export const migrations = [
     name: '20261110_025312_service_pages_schema',
   },
   {
-    up: migration_20261110_030000_service_pages.up,
-    down: migration_20261110_030000_service_pages.down,
-    name: '20261110_030000_service_pages',
-  },
-  {
     up: migration_20261217_210222_hero_style.up,
     down: migration_20261217_210222_hero_style.down,
     name: '20261217_210222_hero_style',
@@ -360,6 +355,11 @@ export const migrations = [
     up: migration_20261218_152035_home_merge_schema.up,
     down: migration_20261218_152035_home_merge_schema.down,
     name: '20261218_152035_home_merge_schema',
+  },
+  {
+    up: migration_20261218_152100_service_pages.up,
+    down: migration_20261218_152100_service_pages.down,
+    name: '20261218_152100_service_pages',
   },
   {
     up: migration_20261218_153000_home_merge.up,

@@ -1,4 +1,12 @@
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
+/**
+ * Renamed 2026-12-19 from 20261110_030000_service_pages. Payload runs migrations in
+ * filename order and this data step reads pages through the CURRENT config, so it must
+ * run after every schema migration that adds a column to that config (here
+ * 20261217_210222_hero_style + 20261218_152035_home_merge_schema). The v1.0.22 prod
+ * build failed reading hero_style before it existed. Databases that already ran it under
+ * the old name re-run it once: the shape guard WARN-skips an already-patched page.
+ */
 
 import { patchPage, report, type PatchCtx } from '../lib/contentPatch'
 import { BUILD, MARKETING } from '../lib/servicePagesCopy'
