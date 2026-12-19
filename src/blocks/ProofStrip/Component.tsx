@@ -8,6 +8,8 @@ import { cx } from '@/lib/cx'
 import { fillScarcityTokens, type ScarcityCounts } from '@/lib/scarcity'
 import type { Client, Scarcity } from '@/payload-types'
 
+import { ProofStack } from './Stack'
+
 const MD_COLS = ['', 'md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-3']
 
 type Statement = NonNullable<Scarcity['statements']>[number]
@@ -23,7 +25,8 @@ type Resolved = { loud: string; label?: string; reason: string; big: boolean }
  * renders NO reason line (an explicit override of the loud/quiet rule for THIS strip only; every
  * other scarcity consumer, incl. the `metrics` variant's capacity tile below, keeps its reason).
  */
-export async function ProofStripBlock(props: BlockData<'proofStrip'>) {
+export async function ProofStripBlock(props: BlockData<'proofStrip'> & { previewClients?: Client[] }) {
+  if (props.variant === 'stack') return <ProofStack {...props} />
   if (props.variant === 'metrics') return <ProofMetrics {...props} />
   if (props.variant === 'capacity') return <ProofCapacity {...props} />
   const { statements, pricingNote, logos } = props
@@ -69,18 +72,20 @@ export async function ProofStripBlock(props: BlockData<'proofStrip'>) {
         <div className={cx(n || note ? 'border-t border-divider' : '')}>
           <Container className="pt-8 pb-10 text-center md:pt-10 md:pb-12">
             {logos?.eyebrow?.trim() ? <Eyebrow muted>{logos.eyebrow.trim()}</Eyebrow> : null}
-            <ul aria-label={logos?.eyebrow?.trim() || 'Clients'} className={cx('mt-5 grid list-none grid-cols-2 items-start justify-items-center gap-x-4 gap-y-5 p-0 opacity-55 md:mt-6 md:items-center md:gap-x-10 md:gap-y-6 lg:flex lg:flex-wrap lg:justify-center lg:gap-14',
+            <ul aria-label={logos?.eyebrow?.trim() || 'Clients'} className={cx('mt-5 grid list-none grid-cols-2 items-start justify-items-center gap-x-4 gap-y-5 p-0 md:mt-6 md:items-center md:gap-x-10 md:gap-y-6 lg:flex lg:flex-wrap lg:justify-center lg:gap-14',
                 MD_COLS[Math.min(clients.length, 6)],
               )}>
               {clients.map((c) => (
                 <li key={c.id} className="flex min-h-7 items-center">
-                  {c.logo && typeof c.logo === 'object' ? (
-                    <Media resource={c.logo} alt={c.name} className="h-7 w-auto max-w-36 object-contain grayscale md:h-8" />
-                  ) : (
-                    <span className="whitespace-nowrap font-display text-[0.9375rem] uppercase tracking-[0.01em] md:text-[1.25rem] md:tracking-[0.02em]">
-                      {c.name}
-                    </span>
-                  )}
+                  <ClientLink client={c}>
+                    {c.logo && typeof c.logo === 'object' ? (
+                      <Media resource={c.logo} alt={c.name} className={cx('h-7 w-auto max-w-36 object-contain opacity-55 grayscale md:h-8', LIFT)} />
+                    ) : (
+                      <span className={cx('whitespace-nowrap font-display text-[0.9375rem] uppercase tracking-[0.01em] opacity-55 md:text-[1.25rem] md:tracking-[0.02em]', LIFT)}>
+                        {c.name}
+                      </span>
+                    )}
+                  </ClientLink>
                 </li>
               ))}
             </ul>
@@ -131,15 +136,17 @@ async function ProofMetrics({ metrics, capacityStatement, pricingNote, logos }: 
             {clients.length ? (
               <ul
                 aria-label={logos?.eyebrow?.trim() || 'Clients'}
-                className="m-0 flex list-none flex-wrap gap-x-6 gap-y-3 p-0 opacity-55 md:gap-x-8"
+                className="m-0 flex list-none flex-wrap gap-x-6 gap-y-4 p-0 md:gap-x-8"
               >
                 {clients.map((c) => (
                   <li key={c.id} className="flex min-h-7 items-center">
-                    {c.logo && typeof c.logo === 'object' ? (
-                      <Media resource={c.logo} alt={c.name} className="h-7 w-auto max-w-36 object-contain grayscale" />
-                    ) : (
-                      <span className="whitespace-nowrap font-display text-[0.9375rem] uppercase md:text-[1rem]">{c.name}</span>
-                    )}
+                    <ClientLink client={c}>
+                      {c.logo && typeof c.logo === 'object' ? (
+                        <Media resource={c.logo} alt={c.name} className={cx('h-7 w-auto max-w-36 object-contain opacity-55 grayscale', LIFT)} />
+                      ) : (
+                        <span className={cx('whitespace-nowrap font-display text-[0.9375rem] uppercase opacity-55 md:text-[1rem]', LIFT)}>{c.name}</span>
+                      )}
+                    </ClientLink>
                   </li>
                 ))}
               </ul>
@@ -180,7 +187,7 @@ async function ProofCapacity({
   const both = Boolean(cap && clients.length)
 
   return (
-    <Section tone="grey" pad="none">
+    <Section tone="grey" pad="none" className="pcap">
       <Container className={cx('flex flex-col py-6 md:py-9.5', both ? 'gap-4 md:grid md:grid-cols-2 md:gap-0' : 'items-center md:items-center')}>
         {cap ? (
           <CapacityLine
@@ -194,24 +201,26 @@ async function ProofCapacity({
         {clients.length ? (
           <div
             className={cx(
-              'flex items-baseline justify-between gap-4',
+              'pcap-names flex items-baseline justify-between gap-4',
               cap ? 'border-t border-divider pt-3.5 md:flex-col md:items-start md:justify-center md:gap-1.5 md:self-stretch md:border-t-0 md:border-l md:pt-0 md:pl-12' : 'md:flex-col md:items-center md:gap-1.5',
             )}
           >
             {eyebrow ? <p className="t-meta m-0">{eyebrow}</p> : null}
             <ul
               aria-label={eyebrow || 'Clients'}
-              className="m-0 flex list-none flex-wrap justify-end gap-x-6 gap-y-1 p-0 md:justify-start"
+              className="m-0 flex list-none flex-wrap justify-end gap-x-6 gap-y-5 p-0 md:justify-start"
             >
               {clients.map((c) => (
                 <li key={c.id} className="flex items-center">
-                  {c.logo && typeof c.logo === 'object' ? (
-                    <Media resource={c.logo} alt={c.name} className="h-6 w-auto max-w-36 object-contain opacity-60 grayscale" />
-                  ) : (
-                    <span className="whitespace-nowrap font-display text-[1.125rem] uppercase tracking-[0.02em] text-ink/60 md:text-[1.5rem]">
-                      {c.name}
-                    </span>
-                  )}
+                  <ClientLink client={c}>
+                    {c.logo && typeof c.logo === 'object' ? (
+                      <Media resource={c.logo} alt={c.name} className={cx('h-6 w-auto max-w-36 object-contain opacity-60 grayscale', LIFT)} />
+                    ) : (
+                      <span className={cx('pcap-name whitespace-nowrap font-display text-[1.125rem] uppercase tracking-[0.02em] text-ink/60 md:text-[1.5rem]', LIFT_TEXT)}>
+                        {c.name}
+                      </span>
+                    )}
+                  </ClientLink>
                 </li>
               ))}
             </ul>
@@ -219,6 +228,32 @@ async function ProofCapacity({
         ) : null}
       </Container>
     </Section>
+  )
+}
+
+/** Hover/keyboard-focus lift for a linked client mark (inert when the client has no website: no `group/client` ancestor). */
+const LIFT = 'group-hover/client:opacity-85 group-focus-visible/client:opacity-85'
+/** Same lift for the `capacity` name fallback, whose dimming is a text colour (ink/60), not opacity. */
+const LIFT_TEXT = 'group-hover/client:text-ink/85 group-focus-visible/client:text-ink/85'
+
+/**
+ * A client's mark, linked to `client.website` (Clients field, https-validated) in a new tab; without a
+ * website it renders exactly as before. The link box stays the mark's own size (no layout change); an
+ * `after:` overlay extends the hit area to the 44px target height. Focus ring = the global R16 ring.
+ */
+function ClientLink({ client, children }: { client: Client; children: React.ReactNode }) {
+  const href = client.website?.trim()
+  if (!href || !/^https:\/\//i.test(href)) return <>{children}</>
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${client.name} (opens in a new tab)`}
+      className="group/client relative inline-flex min-w-target items-center justify-center no-underline after:absolute after:inset-x-0 after:top-1/2 after:h-target after:-translate-y-1/2 after:content-['']"
+    >
+      {children}
+    </a>
   )
 }
 
@@ -246,7 +281,7 @@ function CapacityLine({
     >
       <p id={`${uid}-n`} className="m-0 font-display text-[2.75rem] leading-none whitespace-nowrap md:text-[3.5rem]">
         <span className="text-ground-accent">{lead}</span>
-        {rest ? <span className="text-ink">{rest}</span> : null}
+        {rest ? <span className="pcap-rest text-ink">{rest}</span> : null}
       </p>
       <div>
         {label ? (
@@ -254,7 +289,7 @@ function CapacityLine({
             {label}
           </p>
         ) : null}
-        <p id={`${uid}-r`} className="m-0 mt-1 text-[0.8125rem] leading-[1.4] text-gray-warm md:text-[0.875rem] md:leading-[1.45]">
+        <p id={`${uid}-r`} className="pcap-reason m-0 mt-1 text-[0.8125rem] leading-[1.4] text-gray-warm md:text-[0.875rem] md:leading-[1.45]">
           {reason}
         </p>
       </div>

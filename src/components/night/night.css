@@ -1,0 +1,82 @@
+/*
+ * The homepage "night run" (human order 2026-12-18: the merge homepage is true black on dark-mode
+ * devices). Design: design-reference/home-merge-2026-12-18/Main.dc.html (Locked · Black) and
+ * N7Stack.dc.html. Under prefers-color-scheme: dark, the merge hero, the 3/7 band right under it and
+ * the stacked store cards read as ONE black run; the header stays black while any of it is under the
+ * header (MergeFly.tsx sets <html data-hmg-night-off> once the run has scrolled away); the intro
+ * splash goes black with it. Light mode is untouched.
+ *
+ * The night palette is declared ONCE, here, as custom properties scoped to the elements that read it
+ * (hero, band, stack, header, splash). It is a component palette, not a theme token: nothing outside
+ * the run may use it (design-rules §0: no new Tailwind tokens without a Decision-log entry).
+ */
+:is(.hmg, .pst, .pcap, [data-site-header], #intro-overlay) {
+  --night-bg: #000;
+  --night-fg: #fff;
+  --night-quiet: #a3a3a3; /* eyebrow, reason, kicker (Main.dc.html) */
+  --night-body: #d4d4d4; /* hero paragraph */
+  --night-rule: rgba(255, 255, 255, 0.2); /* the band's top and bottom hairlines */
+  --night-dot: rgba(255, 255, 255, 0.13);
+  --night-card: #141414; /* N7 card */
+  --night-edge: rgba(255, 255, 255, 0.16); /* N7 card hairline */
+  --night-screen: #262626; /* N7 screenshot well */
+}
+
+/* ---------- the 3/7 band, only when it sits directly under the merge hero ---------- */
+@media (prefers-color-scheme: dark) {
+  /* !important: the ground alternation (styles.css, unlayered, very specific) paints every auto
+     section; inside the night run this band is black by order, and only here */
+  .hm-hero:has(> .hmg:not([data-scheme='light'])) + .pcap {
+    --section-ground: var(--night-bg);
+    --ix-ground: var(--night-bg);
+    background-color: var(--night-bg) !important;
+    color: var(--night-fg);
+    border-top: 1px solid var(--night-rule);
+    border-bottom: 1px solid var(--night-rule);
+  }
+  .hm-hero:has(> .hmg:not([data-scheme='light'])) + .pcap .pcap-rest { color: var(--night-fg); }
+  .hm-hero:has(> .hmg:not([data-scheme='light'])) + .pcap .pcap-reason { color: var(--night-quiet); }
+  .hm-hero:has(> .hmg:not([data-scheme='light'])) + .pcap .pcap-names { --tw-divide-color: var(--night-rule); border-color: var(--night-rule); }
+  .hm-hero:has(> .hmg:not([data-scheme='light'])) + .pcap .pcap-name { color: rgb(255 255 255 / 0.6); }
+}
+
+/* ---------- the header: fused into the run ---------- */
+/* light: borderless while the merge hero is under it (the hero is the same white) */
+:root:has(main > .hm-hero:first-child > .hmg):not([data-hmg-off]) [data-site-header] {
+  border-bottom-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  [data-site-header] {
+    transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out), border-color 250ms var(--ease-out);
+  }
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-night-off]) [data-site-header] {
+    background-color: var(--night-bg);
+    border-bottom-color: transparent;
+    color: var(--night-fg);
+    --ix-ground: var(--night-bg);
+  }
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-night-off])
+    [data-site-header] :is(a[href='/'], nav[aria-label='Main'] a:not(.ix-lift)) {
+    color: var(--night-fg);
+  }
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-night-off])
+    [data-site-header] button[aria-controls] > span {
+    background-color: var(--night-fg);
+  }
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])):not([data-hmg-night-off])
+    [data-site-header] nav[aria-label='Main'] .ix-lift {
+    background-color: var(--night-fg);
+    border-color: var(--night-fg);
+    color: var(--night-bg);
+    --ix-ledge: var(--night-fg);
+  }
+}
+
+/* ---------- the intro splash on the merge homepage ---------- */
+/* black panel, white DUHA, MEDIA turns wine from white (intro.css reads --intro-ink), the sun as is */
+@media (prefers-color-scheme: dark) {
+  :root:has(main > .hm-hero:first-child > .hmg:not([data-scheme='light'])) #intro-overlay {
+    --intro-ink: var(--night-fg);
+    background: var(--night-bg);
+  }
+}

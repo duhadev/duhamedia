@@ -296,6 +296,10 @@ export interface HeroBlock {
    */
   size?: ('default' | 'compact') | null;
   /**
+   * Full-bleed sun fills the first screen: the text is centred at the top and the large wine logo rises out of the bottom edge of the hero, like a sunrise. Made for the homepage. It shows the eyebrow, headline (with its accent), badge, paragraph, side microcopy, buttons, small note and proof line. If the hero also has key figures, an at-a-glance card, phase steps, two-up callouts, a breadcrumb, or the logo shape switched off, the standard style is used instead. The merge is the homepage lockup: the headline is set one word per line in very large capitals, the accent phrase is the wine line, and the LAST word of the headline is the giant word whose first letter O becomes the wine sun (e.g. headline "Custom Shopify stores. Then we grow.", accent phrase "Then we"). It shows the eyebrow, headline, accent phrase, paragraph (with the pricing note) and the two buttons; other hero fields are not shown in this style. It follows the visitor's device setting: black on a dark-mode device, white otherwise.
+   */
+  heroStyle?: ('default' | 'full-bleed-sun' | 'merge') | null;
+  /**
    * Compact heroes only. Narrow keeps the text in a tight column; wide lets it span the full page width. Left empty, the hero picks automatically (wide when it shows figures or the average rating, otherwise narrow).
    */
   width?: ('narrow' | 'wide') | null;
@@ -973,6 +977,14 @@ export interface Client {
    * Optional, full https:// address of the client site.
    */
   website?: string | null;
+  /**
+   * Your client's live homepage, 1440×900. Shown on the homepage store cards.
+   */
+  storeShotDesktop?: (number | null) | Media;
+  /**
+   * Same page at phone size, 390×844.
+   */
+  storeShotMobile?: (number | null) | Media;
   /**
    * Show this client in the logo strips (Homepage, About, campaign pages).
    */
@@ -1989,9 +2001,9 @@ export interface OfferBlockBlock {
  */
 export interface ProofStripBlock {
   /**
-   * The strip layout. Numbers is the older homepage strip; Metrics is the compact Campaign LP strip; Capacity is the slim homepage strip (capacity line left, client names right).
+   * The strip layout. Numbers is the older homepage strip; Metrics is the compact Campaign LP strip; Capacity is the slim homepage strip (capacity line left, client names right); Stacked store cards shows one large card per client store (name, link and a screenshot of the live site) that slide up over each other as the visitor scrolls.
    */
-  variant: 'scarcity' | 'metrics' | 'capacity';
+  variant: 'scarcity' | 'metrics' | 'capacity' | 'stack';
   /**
    * The big numbers, side by side (two fit best; up to four). Each is a big number with its big text underneath. Add, remove or drag to reorder. The first number is shown in the accent colour.
    */
@@ -2037,6 +2049,18 @@ export interface ProofStripBlock {
    */
   capacityStatement?:
     ('none' | 'ongoing' | 'capacity' | 'spots' | 'builds-line' | 'engines-line' | 'slots-line' | 'offer-line') | null;
+  /**
+   * Section heading above the cards, e.g. "Stores we've built". Leave empty for none.
+   */
+  heading?: string | null;
+  /**
+   * One card per client, in this order (drag to reorder). Leave empty to show every published client ticked "Show in logo strip", in their order. Each card uses the client's name, website and store screenshots (set on the client). A client without a website gets a card without a link; without screenshots it shows as a compact name card.
+   */
+  clients?: (number | Client)[] | null;
+  /**
+   * Text of the link on every card. It opens the client's live store in a new tab.
+   */
+  linkLabel?: string | null;
   /**
    * Small inline note only, e.g. 'Builds start at $7K'. Never put a price in a headline or metric.
    */
@@ -5362,6 +5386,7 @@ export interface PagesSelect<T extends boolean = true> {
 export interface HeroBlockSelect<T extends boolean = true> {
   variant?: T;
   size?: T;
+  heroStyle?: T;
   width?: T;
   eyebrow?: T;
   eyebrowTick?: T;
@@ -5564,6 +5589,9 @@ export interface ProofStripBlockSelect<T extends boolean = true> {
         id?: T;
       };
   capacityStatement?: T;
+  heading?: T;
+  clients?: T;
+  linkLabel?: T;
   pricingNote?: T;
   logos?:
     | T
@@ -6738,6 +6766,8 @@ export interface ClientsSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
   website?: T;
+  storeShotDesktop?: T;
+  storeShotMobile?: T;
   showInLogoStrip?: T;
   sortOrder?: T;
   updatedAt?: T;

@@ -63,6 +63,27 @@ export const Clients: CollectionConfig = {
         description: 'Optional, full https:// address of the client site.',
       },
     },
+    // Mini Gate S 2026-12-18 (human order): the homepage stacked store cards (ProofStrip `stack`).
+    {
+      name: 'storeShotDesktop',
+      type: 'upload',
+      relationTo: 'media',
+      maxDepth: 1,
+      label: 'Store screenshot, desktop',
+      admin: {
+        description: "Your client's live homepage, 1440×900. Shown on the homepage store cards.",
+      },
+    },
+    {
+      name: 'storeShotMobile',
+      type: 'upload',
+      relationTo: 'media',
+      maxDepth: 1,
+      label: 'Store screenshot, phone',
+      admin: {
+        description: 'Same page at phone size, 390×844.',
+      },
+    },
     {
       name: 'showInLogoStrip',
       type: 'checkbox',

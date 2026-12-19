@@ -3,6 +3,7 @@ import type { CategoryTab } from '@/blocks/CategoryTabs/Component'
 import type { LinkStackData } from '@/blocks/LinkStack/Component'
 import type { PostItem, PostListData } from '@/blocks/PostList/Component'
 import type { PreviewScarcity } from '@/blocks/ProofStrip/Component'
+import type { MergeScheme } from '@/blocks/Hero/MergeHero'
 import type { BlockData, PageBlockType } from '@/blocks/types'
 import type { CaseStudy, Client, Faq, Media, TeamMember, Testimonial } from '@/payload-types'
 import { PRICING, PROCESS_GRID, SHEET_BUILD, SHEET_GROW, TOOLS } from '@/lib/brochureCopy'
@@ -12,6 +13,7 @@ import * as SVC from '@/lib/servicesCopy'
 const noType = <T extends { blockType: string }>({ blockType: _b, ...rest }: T): Omit<T, 'blockType'> => rest
 
 import { homeBEntries } from './homeB'
+import { homeMergeEntries } from './homeMerge'
 import { servicePagesEntries } from './servicePages'
 import { customLink, figure, h, hr, internalLink, p, quote, root, text, ul } from './lexical'
 
@@ -64,7 +66,8 @@ type ShowcaseExtras = {
   categoryTabs: { tabs?: CategoryTab[] }
   linkStack: Pick<LinkStackData, 'previewStudy'>
   postList: Pick<PostListData, 'previewPosts' | 'previewTotal'>
-  proofStrip: { previewScarcity?: PreviewScarcity }
+  proofStrip: { previewScarcity?: PreviewScarcity; previewClients?: Client[] }
+  hero: { previewScheme?: MergeScheme }
 }
 
 /** The `data` of a showcase entry for block `K` (row without `blockType`, plus showcase-only props). */
@@ -717,6 +720,41 @@ export const showcaseEntries: ShowcaseEntry[] = [
       variant: 'typographic',
       heading: '[STRATEGIC PLACEHOLDER — final copy TBD] Heading only.',
       geometry: false,
+    },
+  },
+  {
+    block: 'hero',
+    variant: 'typographic — heroStyle full-bleed-sun',
+    label: 'homepage hero, Direction A (2026-12-17): centred copy, screen-wide sun rising from the bottom edge; fills the first screen',
+    data: {
+      variant: 'typographic',
+      heroStyle: 'full-bleed-sun',
+      eyebrow: 'Integrated ecommerce growth partner — Chicago',
+      eyebrowTick: true,
+      heading: '[STRATEGIC PLACEHOLDER — final copy TBD] We build your store, then we grow it.',
+      accentPhrase: 'then we grow it.',
+      accentWine: true,
+      badge: { show: true, text: '[Placeholder badge]' },
+      body: 'One accountable team for the build and the growth.',
+      pricingNote: 'Builds start at $7K.',
+      ctas: [
+        { link: { type: 'custom', url: '/book-a-call', label: 'Book a call' } },
+        { link: { type: 'custom', url: '/work', label: 'See the work' } },
+      ],
+      subNote: '[Placeholder sub-note]',
+      proofLine: '[Placeholder proof line]',
+      verticalMicrocopy: 'Build · Grow',
+      geometry: true,
+    },
+  },
+  {
+    block: 'hero',
+    variant: 'typographic — heroStyle full-bleed-sun, minimal',
+    label: 'empty-field state: heading only (no eyebrow/badge/body/CTAs/proof)',
+    data: {
+      variant: 'typographic',
+      heroStyle: 'full-bleed-sun',
+      heading: '[STRATEGIC PLACEHOLDER — final copy TBD] Heading only.',
     },
   },
   {
@@ -3179,4 +3217,5 @@ export const showcaseEntries: ShowcaseEntry[] = [
   },
   ...homeBEntries,
   ...servicePagesEntries,
+  ...homeMergeEntries,
 ]

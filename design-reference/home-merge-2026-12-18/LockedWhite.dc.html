@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Locked white</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+:root{--cream:#FFFFFF}
+a{color:inherit}a:hover{text-decoration:underline}
+.fade{animation:up .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes up{from{transform:translateY(22px);opacity:0}}
+.fx-m2{animation:fxm2 1.1s cubic-bezier(.3,0,.2,1) both;animation-delay:0.9s}
+@keyframes fxm2{from{transform:translateX(-179.8px)}}
+.fy-m2{animation:fym2 1.1s cubic-bezier(.55,0,.75,.2) both;animation-delay:0.9s}
+@keyframes fym2{from{transform:translateY(-376.2px)}}
+.fs-m2{animation:fsm2 1.35s cubic-bezier(.34,1.56,.64,1) both;animation-delay:0.9s}
+@keyframes fsm2{from{transform:scale(0.354)}}
+.lk-m2{animation:lkm2 .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:1.95s;transform-box:fill-box}
+@keyframes lkm2{from{transform:translateX(-9%)}}
+.lr-m2{animation:lrm2 .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:2.0s;transform-box:fill-box}
+@keyframes lrm2{from{transform:translateX(9%)}}
+.gl-m2{animation:glm2 1.4s ease-out both;animation-delay:2.0s}
+@keyframes glm2{from{opacity:0}}
+.back{animation:back .6s ease-out both;animation-delay:2.3s}
+@keyframes back{from{opacity:0}}
+
+@keyframes up2{from{transform:translateY(22px);opacity:0}}
+@keyframes fxm22{from{transform:translateX(-179.8px)}}
+@keyframes fym22{from{transform:translateY(-376.2px)}}
+@keyframes fsm22{from{transform:scale(0.354)}}
+@keyframes lkm22{from{transform:translateX(-9%)}}
+@keyframes lrm22{from{transform:translateX(9%)}}
+@keyframes glm22{from{opacity:0}}
+@keyframes back2{from{opacity:0}}
+.rp:checked ~ * .fade,.rp:checked ~ .fade{animation-name:up2}
+.rp:checked ~ * .fx-m2,.rp:checked ~ .fx-m2{animation-name:fxm22}
+.rp:checked ~ * .fy-m2,.rp:checked ~ .fy-m2{animation-name:fym22}
+.rp:checked ~ * .fs-m2,.rp:checked ~ .fs-m2{animation-name:fsm22}
+.rp:checked ~ * .lk-m2,.rp:checked ~ .lk-m2{animation-name:lkm22}
+.rp:checked ~ * .lr-m2,.rp:checked ~ .lr-m2{animation-name:lrm22}
+.rp:checked ~ * .gl-m2,.rp:checked ~ .gl-m2{animation-name:glm22}
+.rp:checked ~ * .back,.rp:checked ~ .back{animation-name:back2}
+
+@media (prefers-reduced-motion: reduce){.fade,.mo,.mo *{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 1300px; position: relative; overflow: hidden; background: #FFFFFF; color: #000000; font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif">
+<input type="checkbox" id="rp-Locked" class="rp" aria-label="Replay animation" style="position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0">
+<div style="position: absolute; inset: 0">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 844px; background-image: radial-gradient(rgba(0,0,0,.14) 1.2px, transparent 1.4px); background-size: 22px 22px; -webkit-mask-image: linear-gradient(#000 0, #000 300px, transparent 400px); mask-image: linear-gradient(#000 0, #000 300px, transparent 400px)"></div><header style="position: relative; z-index: 6; height: 60px; box-sizing: border-box; padding: 0 8px 0 20px; display: flex; align-items: center; justify-content: space-between">
+<a href="#" aria-label="Duha Media home" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #000000"><svg id="hm-m2" class="back" width="28" height="28" viewBox="0 0 313 313" aria-hidden="true"><defs><clipPath id="hc-m2"><circle cx="156.5" cy="156.5" r="140.5"></circle></clipPath></defs><g clip-path="url(#hc-m2)" fill="#C20E59"><rect x="0" y="16" width="313" height="56"></rect><rect x="0" y="81" width="313" height="63"></rect><rect x="0" y="153" width="313" height="66"></rect><rect x="0" y="228" width="313" height="69"></rect></g></svg><span style="font-family: 'Archivo Black', 'Arial Black', sans-serif; font-size: 17px; letter-spacing: .01em">DUHA MEDIA</span></a>
+<button aria-label="Open menu" style="width: 44px; height: 44px; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+</header>
+<div style="position: absolute; z-index: 3; left: 20px; right: 20px; top: 80px">
+<p class="fade" style="margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5C5C5C">Chicago</p>
+<h1 aria-label="Custom Shopify stores. Then we grow." style="margin: 0; font-family: 'Archivo Black', 'Arial Black', sans-serif; font-weight: 400; line-height: .9; letter-spacing: -.01em; text-transform: uppercase"><span class="fade" style="display: block; white-space: nowrap; font-size: 72px; color: #000000; animation-delay: .05s">Custom</span><span class="fade" style="display: block; white-space: nowrap; font-size: 70px; color: #000000; animation-delay: .12s">Shopify</span><span class="fade" style="display: block; white-space: nowrap; font-size: 72px; color: #000000; animation-delay: .19s">stores.</span><span class="fade" style="display: block; white-space: nowrap; font-size: 68px; color: #C20E59; animation-delay: .3s">Then we</span><span class="fade" style="display: block; white-space: nowrap; font-size: 96px; color: #000000; animation-delay: .38s">GR<span aria-hidden="true" style="display: inline-block; position: relative; width: .823em; height: .70em"><span class="mo fx-m2" style="position: absolute; left: .044em; top: -.02em; width: .74em; height: .74em; display: block; z-index: 4"><span class="mo fy-m2" style="position: absolute; inset: 0; display: block"><span class="mo fs-m2" style="position: absolute; inset: 0; display: block"><svg id="so-m2" viewBox="16 16 281 281" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible"><defs><clipPath id="sc-m2"><circle cx="156.5" cy="156.5" r="140.5"></circle></clipPath></defs><g clip-path="url(#sc-m2)" fill="#C20E59"><rect class="lk-m2" x="0" y="16" width="313" height="56"></rect><rect class="lr-m2" x="0" y="81" width="313" height="63"></rect><rect class="lk-m2" x="0" y="153" width="313" height="66"></rect><rect class="lr-m2" x="0" y="228" width="313" height="69"></rect></g></svg></span></span></span></span>W.</span></h1>
+<p class="fade" style="margin: 20px 0 0; font-size: 15px; line-height: 1.55; font-weight: 500; color: #000000; animation-delay: .5s">We design and build your Shopify store from scratch. Then we run the marketing that brings in customers.</p>
+<div class="fade" style="display: flex; gap: 10px; margin-top: 20px; animation-delay: .6s"><a href="https://duhamedia.com/book-a-call" style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 47px; box-sizing: border-box; padding: 14px 12px; border: 2px solid #000000; background: #000000; color: #FFFFFF; font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap">Book a Call</a><a href="https://duhamedia.com/work" style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 47px; box-sizing: border-box; padding: 14px 12px; border: 2px solid #000000; background: transparent; color: #000000; font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap">See the Work</a></div>
+
+<div style="margin-top: 28px"><div class="fade" style="animation-delay: .7s"><p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5C5C5C">Stores we've built</p><div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px; font-family: 'Archivo Black', 'Arial Black', sans-serif; font-size: 26px; line-height: 1.05; text-transform: uppercase"><a href="https://www.abuoud.net" style="display: block; text-decoration: none; color: #000000">Abu Oud</a><a href="https://kayraimports.com" style="display: block; text-decoration: none; color: #000000">Kayra Imports</a><a href="https://saffronthreads.co" style="display: block; text-decoration: none; color: #000000">Saffron Threads</a></div></div></div>
+
+</div>
+<section style="position: absolute; left: 0; right: 0; bottom: 456px; height: 84px; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; gap: 16px; border-top: 1px solid rgba(0,0,0,.18); border-bottom: 1px solid rgba(0,0,0,.18)"><span style="font-family: 'Archivo Black', 'Arial Black', sans-serif; font-size: 44px; line-height: 1; white-space: nowrap"><span style="color: #C20E59">3</span> / 7</span><span style="font-size: 13px; line-height: 1.4; color: #5C5C5C"><b style="color: #000000; font-size: 15px">Client spots in use</b><br>We cap at 7, so every store gets our full attention.</span></section>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 844px; z-index: 9; border-top: 1px dashed #8A857D; pointer-events: none"><span style="position: absolute; right: 8px; top: 6px; padding: 4px 6px; background: #111111; box-shadow: 0 0 0 1px #8A857D; font: 600 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; color: #FFFFFF">FOLD · 844</span></div>
+<label for="rp-Locked" style="position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; color: #8A8A8A">Replay animation</label>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

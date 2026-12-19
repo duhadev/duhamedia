@@ -1,0 +1,80 @@
+/*
+ * Hero `heroStyle: 'full-bleed-sun'` layout (FullBleedSunHero.tsx). Sizing and placement only; all
+ * motion stays in heroMotion.css. --s = the sun's size, --show = the share of the sun's box above the
+ * hero's bottom edge (the horizon). Ported from the approved 2026-12-17 study (Direction A), retuned
+ * by the 2026-12-18 critic pass.
+ *
+ * Horizon rule: --show must cut the mark mid-band, never within ~3% of a band gap. The mark's bands sit
+ * at 5.1-22.8%, 25.9-45.8%, 48.9-69.8%, 72.8-94.7% of its box (heroMotion.css band geometry), so the
+ * safe cuts are ~29-43% (band 2, mid 35.8%) and ~52-67% (band 3, mid 59.3%).
+ */
+.hfs {
+  /* phones: a dome, not a banner. Band-3 cut (.59) with the mark sized so the arc's chord at the
+     horizon is ~92vw: both shoulders curve back to ~4% of the screen edges. */
+  --s: 105vw;
+  --show: .59;
+  /* the sunrise travels 30% of the mark, so it reads as rising out of the horizon */
+  --hm-rise: calc(var(--s) * .3);
+  min-height: calc(100svh - var(--spacing-header-mobile));
+}
+@media (min-width: 48rem) {
+  /* tablets up: band-2 cut; the hero stops 6.5rem short of the screen so the capacity strip (the
+     ground the sun rises from) shows on the first screen. Phones keep the full-screen hero. */
+  .hfs { --s: 118vw; --show: .36; min-height: calc(100svh - var(--spacing-header) - 6.5rem); }
+}
+@media (min-width: 64rem) {
+  .hfs { --s: min(80vw, 112svh, 1200px); --show: .36; }
+  /* one step up from lg, so the two centred lines carry the screen */
+  .hfs .hfs-h1 { font-size: clamp(4rem, 4.9vw, 4.75rem); }
+}
+/* tablets: the h1 scales with the width so an accent line like "THEN THE MARKETING." holds one line
+   (Archivo Black caps run ~13em for those 19 characters). Phones keep the h1 token size: one line
+   there would need ~26px, below the section h2s, so a long accent line wraps onto two wine lines. */
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .hfs .hfs-h1 { font-size: clamp(3rem, 6.8vw, 4.5rem); }
+}
+.hfs-sun {
+  width: var(--s);
+  height: var(--s);
+  bottom: calc(var(--s) * (var(--show) - 1));
+}
+/* the band the visible arc needs (the mark's top band starts ~5% into its box) */
+.hfs-horizon { min-height: calc(var(--s) * (var(--show) - .03)); }
+
+/* Band fan: the mark is screen-sized here, so the standard hero's rotations would open wedge gaps at
+   its edges. Rotation at 0.3x, translation and timing unchanged: the bands breathe. */
+.hfs .hm-b1 { --fr: -.6deg; }
+.hfs .hm-b2 { --fr: .45deg; }
+.hfs .hm-b3 { --fr: -.45deg; }
+.hfs .hm-b4 { --fr: .6deg; }
+
+/* dots: the full field, densest around the sun */
+.hfs .hfs-dots {
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 100%, #000 30%, transparent 95%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 100%, #000 30%, transparent 95%);
+}
+@media (max-width: 47.999rem) {
+  /* phones: dot field and pulse ring stay in the band below the buttons */
+  .hfs .hfs-dots {
+    -webkit-mask-image: radial-gradient(ellipse 100% 45% at 50% 100%, #000 30%, transparent 95%);
+    mask-image: radial-gradient(ellipse 100% 45% at 50% 100%, #000 30%, transparent 95%);
+  }
+  .hfs .hm-pulse {
+    -webkit-mask-image:
+      radial-gradient(circle at var(--hm-cx) var(--hm-cy), transparent calc(var(--pulse) - 330px), #000 calc(var(--pulse) - 215px), #000 calc(var(--pulse) - 55px), transparent var(--pulse)),
+      radial-gradient(ellipse 100% 45% at 50% 100%, #000 30%, transparent 95%);
+    mask-image:
+      radial-gradient(circle at var(--hm-cx) var(--hm-cy), transparent calc(var(--pulse) - 330px), #000 calc(var(--pulse) - 215px), #000 calc(var(--pulse) - 55px), transparent var(--pulse)),
+      radial-gradient(ellipse 100% 45% at 50% 100%, #000 30%, transparent 95%);
+  }
+}
+
+/* desktop side label: reads bottom-to-top and starts level with the headline's top. Anchored at its
+   top-left, rotated, then pulled left by its full length so it runs DOWN from `top`.
+   top = copy padding + eyebrow line + the h1's top margin. */
+@media (min-width: 64rem) {
+  .hfs .hfs-side {
+    top: calc(clamp(3rem, 7svh, 5rem) + var(--hfs-eyebrow, 1.25rem) + 1.25rem);
+    transform: rotate(-90deg) translateX(-100%) translateY(-100%);
+  }
+}
